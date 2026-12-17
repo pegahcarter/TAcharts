@@ -5,8 +5,9 @@
 
 
 This repository provides technical tools to analyze OHLCV data, along with several
-TA chart functionalities.  These functions are optimized for speed and utilize numpy
-vectorization over built-in pandas methods when possible.
+TA chart functionalities.  Some indicators are written directly in numpy and others
+call pandas; [Benchmarks](#benchmarks) shows which are faster than their pandas
+equivalents and which are slower.
 
 ### Methods
 #### Indicators With Chart Functionality
@@ -124,7 +125,7 @@ r.plot()
       pass
   ```
 
-* `@pd_series_to_np_array`: Convert each `pd.Series` argument to an `np.array`, with `NaN` filled as `0`.  If the first argument is a `pd.Series` and the result has one value per row, the result is returned as a `pd.Series` on the same index.  This wrapper is 10x quicker than using `@args_to_dtype(np.array)` when working with Pandas series.
+* `@pd_series_to_np_array`: Convert each `pd.Series` argument to an `np.array`, with `NaN` filled as `0`.  If the first argument is a `pd.Series` and the result has one value per row, the result is returned as a `pd.Series` on the same index.  The NaN fill and the re-wrapping make it slower than `@args_to_dtype(np.array)`: about 21 µs against 4 µs per call on a 7,940-row series (see [Benchmarks](#benchmarks)).
 
   ```python
   from TAcharts.wrappers import pd_series_to_np_array
@@ -134,6 +135,85 @@ r.plot()
   def atr(high, low, close, n=14):
       pass
   ```
+
+---
+
+### Benchmarks
+`benchmarks/benchmark.py` times each indicator against its pandas equivalent, on the
+bundled `ohlcv/btc.csv` and on a 1,000,000-row synthetic random walk. Before timing a
+pair it checks that both return the same values wherever both are defined, or reports
+the known difference under the table. Each time is the median of 7 `timeit` repeats.
+To rerun it:
+
+```bash
+pip install -r requirements.txt
+python benchmarks/benchmark.py
+```
+
+`--rows` sets the size of the synthetic series and `--repeat` the number of repeats.
+The results below are from an Intel Core Ultra 7 355 on Linux 7.0 with Python 3.14.4,
+pandas 3.1.2, numpy 2.5.5 and matplotlib 3.11.2. A ratio below 1 means TAcharts is
+faster.
+
+btc.csv (7,940 rows), median time per call:
+
+| function | TAcharts | pandas | TAcharts / pandas |
+|---|---:|---:|---:|
+| sma \* | 55.4 µs | 77.8 µs | 0.71x |
+| rolling sum \* | 50.8 µs | 77.1 µs | 0.66x |
+| rolling mean | 130 µs | 77.6 µs | 1.67x |
+| rolling max | 207 µs | 109 µs | 1.90x |
+| rolling min | 209 µs | 107 µs | 1.96x |
+| ema | 66.4 µs | 63.1 µs | 1.05x |
+| sdev | 126 µs | 123 µs | 1.03x |
+| atr \* | 123 µs | 290 µs | 0.42x |
+| roc \*\* | 99.8 µs | 68.6 µs | 1.45x |
+| rsi | 3.38 ms | 229 µs | 14.79x |
+| macd | 138 µs | 159 µs | 0.87x |
+
+synthetic (1,000,000 rows), median time per call:
+
+| function | TAcharts | pandas | TAcharts / pandas |
+|---|---:|---:|---:|
+| sma \* | 6.76 ms | 9.67 ms | 0.70x |
+| rolling sum \* | 6.49 ms | 9.5 ms | 0.68x |
+| rolling mean | 16.7 ms | 9.67 ms | 1.73x |
+| rolling max | 26.3 ms | 21 ms | 1.25x |
+| rolling min | 26 ms | 20.9 ms | 1.24x |
+| ema | 9.81 ms | 9.82 ms | 1.00x |
+| sdev | 16.3 ms | 16.4 ms | 1.00x |
+| atr \* | 18.1 ms | 22.9 ms | 0.79x |
+| roc \*\* | 12.3 ms | 1.76 ms | 6.95x |
+| rsi | 435 ms | 28.3 ms | 15.35x |
+| macd | 12.6 ms | 12.6 ms | 1.00x |
+
+\* atr, rolling sum, sma: TAcharts zeroes index n - 1, the first full window ([#28](https://github.com/pegahcarter/TAcharts/issues/28)).
+
+\*\* roc: TAcharts uses the n-th order difference, not the change over n periods, so its values differ from pct_change(n) ([#32](https://github.com/pegahcarter/TAcharts/issues/32)).
+
+Wrapper overhead on `close` as a pd.Series, median time per call:
+
+| call | btc.csv (7,940 rows) | synthetic (1,000,000 rows) |
+|---|---:|---:|
+| `@pd_series_to_np_array` (identity function) | 21.1 µs | 544 µs |
+| `@args_to_dtype(np.array)` (identity function) | 4.17 µs | 266 µs |
+| `sma(series)` | 55.6 µs | 4.69 ms |
+| `sma.__wrapped__(ndarray)` (no conversion) | 29.3 µs | 3.98 ms |
+
+What the numbers show:
+* `rolling(fn="sum")`, and `sma` and `atr` built on it, use a numpy cumulative sum and
+  are faster than pandas (0.4x to 0.8x).
+* `rolling` mean, max and min use a strided numpy view and are slower than pandas
+  (1.2x to 2x).
+* `ema`, `sdev` and `macd` call pandas themselves and stay within about 15% of it.
+* `rsi` steps through the series in a Python loop and is about 15x slower. `roc` is
+  slower as well.
+* Converting a `pd.Series` in `@pd_series_to_np_array` takes about half of an `sma`
+  call on `btc.csv`, and about 15% at 1,000,000 rows.
+
+Times from two runs differed by under 10% on every row. At 1,000,000 rows a call's time
+also depends on what ran before it in the same process: `sma(series)` measures 4.7 ms
+in the wrapper table but 6.8 ms as the first row of the main table.
 
 ---
 
