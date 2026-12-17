@@ -55,8 +55,8 @@ class Renko:
             average_true_range = atr(
                 self.df["high"], self.df["low"], self.df["close"], n=atr_interval
             )
-            # Skip the warm-up values, which sma() leaves as 0
-            brick_size = np.median(np.asarray(average_true_range)[atr_interval:])
+            # Skip the n - 1 warm-up values, which sma() leaves as 0
+            brick_size = np.median(np.asarray(average_true_range)[atr_interval - 1 :])
         return brick_size
 
     def _apply_renko(self, i, price):

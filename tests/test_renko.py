@@ -5,6 +5,8 @@ import pytest
 
 from TAcharts.indicators.renko import Renko
 
+from test_atr import reference_atr
+
 
 def test_readme_example_plots(btc):
     r = Renko(btc)
@@ -39,14 +41,7 @@ def test_auto_brick_size_skips_warm_up(btc):
     n = 14
     brick_size = r.set_brick_size(auto=True, atr_interval=n)
 
-    tr = np.maximum.reduce(
-        [
-            btc["high"] - btc["low"],
-            (btc["high"] - btc["close"].shift(1)).abs(),
-            (btc["low"] - btc["close"].shift(1)).abs(),
-        ]
-    )
-    expected = np.median(pd.Series(tr).rolling(n).mean()[n:])
+    expected = np.median(reference_atr(btc, n)[n - 1 :])
     assert np.isclose(brick_size, expected)
 
 

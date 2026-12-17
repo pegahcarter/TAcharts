@@ -21,7 +21,7 @@ def test_matches_reference(btc):
     n = 14
     got = atr(btc["high"], btc["low"], btc["close"], n=n)
 
-    assert np.allclose(got[n:], reference_atr(btc, n)[n:])
+    assert np.allclose(got[n - 1 :], reference_atr(btc, n)[n - 1 :])
 
 
 def test_uses_previous_close_for_gaps():
