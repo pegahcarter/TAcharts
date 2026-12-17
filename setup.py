@@ -40,6 +40,8 @@ setuptools.setup(
 
     license='MIT',
 
+    license_files=['LICENSE'],
+
     description='TA Charting tool',
 
     keywords=keywords,
@@ -76,7 +78,6 @@ setuptools.setup(
         'Programming Language :: Python :: 3.13',
         'Programming Language :: Python :: 3.14',
         'Programming Language :: Python :: 3.15',
-        'License :: OSI Approved :: MIT License',
         'Intended Audience :: Developers'
     ],
 

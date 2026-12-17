@@ -1,0 +1,4 @@
+[build-system]
+# setuptools 77 added support for SPDX license expressions.
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
