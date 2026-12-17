@@ -4,6 +4,7 @@ from __future__ import absolute_import, division, print_function, unicode_litera
 
 from TAcharts.utils.group_candles import group_candles
 from TAcharts.utils.draw_candlesticks import draw_candlesticks
+from TAcharts.utils.parse_dates import parse_dates
 
 import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
@@ -63,7 +64,7 @@ class Bollinger:
         fig, ax = plt.subplots(1, figsize=(20, 10))
 
         try:
-            x = pd.to_datetime(self.df["date"])
+            x = parse_dates(self.df["date"])
         except:
             x = range(len(self.df))
 

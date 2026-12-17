@@ -2,6 +2,8 @@
 # -*- coding: utf-8; py-indent-offset:4 -*-
 from __future__ import absolute_import, division, print_function, unicode_literals
 
+import functools
+
 import pandas as pd
 import numpy as np
 
@@ -21,21 +23,21 @@ def args_to_dtype(dtype):
 
 
 def pd_series_to_np_array(fn):
-    """ Convert pandas.Series objects to numpy.array objects.  pd.Series.values is
-    10x quicker than np.array(pd.Series) """
+    """ Convert each pandas.Series positional argument to a numpy.array, with NaN
+    filled as 0.  If the first argument is a pandas.Series and the result has one
+    value per row, the result is returned as a pandas.Series on that index. """
 
+    @functools.wraps(fn)
     def wrapper(*args, **kwargs):
-        if isinstance(args[0], pd.Series):
-            oldSeries = args[0].copy()
-            is_oldSeries = oldSeries.any()
-        else:
-            oldSeries = None
-            is_oldSeries = None
+        index = args[0].index if args and isinstance(args[0], pd.Series) else None
 
-        args = tuple(x if type(x) != pd.Series else args[0].to_numpy(na_value=0) for x in args)
-        if is_oldSeries:
-            return pd.Series(data=fn(*args, **kwargs), index=oldSeries.index)
-        else:
-            return fn(*args, **kwargs)
+        args = tuple(
+            x.fillna(0).to_numpy() if isinstance(x, pd.Series) else x for x in args
+        )
+        result = fn(*args, **kwargs)
+
+        if index is not None and np.ndim(result) == 1 and len(result) == len(index):
+            return pd.Series(data=result, index=index)
+        return result
 
     return wrapper

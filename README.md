@@ -46,6 +46,8 @@ vectorization over built-in pandas methods when possible.
   on 1-hour candlestick data (`interval=4`).
 * `intersection(a0, a1, b0, b1)`: find the intersection coordinates between vector
   A and vector B
+* `parse_dates(dates)`: convert dates to datetimes, accepting the `YYYY:MM:DD HH:MM:SS`
+  format of the bundled OHLCV CSVs
 
 ---
 
@@ -120,7 +122,7 @@ r.plot()
       pass
   ```
 
-* `@pd_series_to_np_array`: Convert function arguments from `pd.Series` to `np.array` using `pd.Series.values`.  This wrapper is 10x quicker than using `@args_to_dtype(np.array)` when working with Pandas series.
+* `@pd_series_to_np_array`: Convert each `pd.Series` argument to an `np.array`, with `NaN` filled as `0`.  If the first argument is a `pd.Series` and the result has one value per row, the result is returned as a `pd.Series` on the same index.  This wrapper is 10x quicker than using `@args_to_dtype(np.array)` when working with Pandas series.
 
   ```python
   from TAcharts.wrappers import pd_series_to_np_array
@@ -130,3 +132,11 @@ r.plot()
   def atr(high, low, close, n=14):
       pass
   ```
+
+---
+
+### Running tests
+```bash
+pip install pytest
+pytest
+```
