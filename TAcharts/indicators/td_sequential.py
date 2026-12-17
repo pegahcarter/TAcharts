@@ -23,4 +23,4 @@ def td_sequential(src, n=2):
         else:
             _td_sequential.append(1)
 
-    return _td_sequential
+    return np.array(_td_sequential)

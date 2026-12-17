@@ -10,8 +10,9 @@
 This repository provides technical tools to analyze OHLCV data, along with several
 TA chart functionalities.  Most indicator functions are written in numpy; `sdev` calls
 pandas.  [Benchmarks](#benchmarks) compares `sma`, `rolling`, `ema`, `sdev`, `atr`, `roc`,
-`rsi` and `macd` with their pandas equivalents: all but `sdev` are faster, both on the
-bundled data and at 1,000,000 rows.
+`rsi` and `macd` with their pandas equivalents: all but `ema` and `sdev` are faster on
+the bundled data, and all but `sdev` at 1,000,000 rows, where `sdev` matches pandas.
+`ema` is within 5% of pandas on the bundled data.
 
 ### Install
 ```bash
@@ -39,10 +40,10 @@ df[["date", "close", "sma20", "rsi14", "macd"]].tail(3)
 | 7938 | 2019:11:28 22:00:00 | 7472.41 | 7502.91 | 49.86 |  8.19 |
 | 7939 | 2019:11:28 23:00:00 | 7461.79 | 7500.57 | 48.73 |  5.96 |
 
-Most indicators take a `pd.Series` or an array (`cmf` takes the DataFrame). Some
-return a `pd.Series` on the same index and others a numpy array, so assign the result
-to a column of a default-indexed DataFrame, as above, or wrap it in `np.asarray`.
-`Bollinger`, `Ichimoku` and `Renko` also draw charts: see [How it works](#how-it-works).
+A `pd.Series` in gives a `pd.Series` on the same index, and an array gives an array,
+so the results line up with `df` whatever its index.  `cmf` takes the DataFrame and
+returns a `pd.Series` on its index.  `Bollinger`, `Ichimoku` and `Renko` also draw
+charts: see [How it works](#how-it-works).
 
 ---
 
@@ -168,7 +169,7 @@ r.plot()
       pass
   ```
 
-* `@pd_series_to_np_array`: Convert each `pd.Series` argument to an `np.array`, with `NaN` filled as `0`.  If the first argument is a `pd.Series` and the result has one value per row, the result is returned as a `pd.Series` on the same index.  A numeric Series without `NaN` is passed without a copy, so the function must not write into the array.  On an identity function, whose result the wrapper has to copy because it is the input, a call costs about 9 µs on a 7,940-row series, against 3 µs for `@args_to_dtype(np.array)` (see [Benchmarks](#benchmarks)).
+* `@pd_series_to_np_array`: Convert each `pd.Series` argument to an `np.array`, with `NaN` filled as `0`.  If the first argument is a `pd.Series` and the result has one value per row, the result is returned as a `pd.Series` on the same index.  A numeric Series without `NaN` is passed without a copy, so the function must not write into the array.  On an identity function, whose result the wrapper has to copy because it is the input, a call costs about 10 µs on a 7,940-row series, against 4 µs for `@args_to_dtype(np.array)` (see [Benchmarks](#benchmarks)).
 
   ```python
   from TAcharts.wrappers import pd_series_to_np_array
@@ -176,6 +177,21 @@ r.plot()
   # Example: `high`, `low`, and `close` are all converted into `np.array` data types
   @pd_series_to_np_array
   def atr(high, low, close, n=14):
+      pass
+  ```
+
+* `@series_in_series_out`: Return the result as a `pd.Series` on the index of the first
+  argument when that is a `pd.Series` or DataFrame and the result has one value per row,
+  and as an `np.array` otherwise.  Arguments are passed through unchanged, so `NaN` is not
+  filled as `@pd_series_to_np_array` does.  `ema`, `rsi`, `sdev`, `macd`, `double_smooth`,
+  `tsi` and `cmf` use it.
+
+  ```python
+  from TAcharts.wrappers import series_in_series_out
+
+  # Example: `ema(series)` is a `pd.Series` on the index of `series`
+  @series_in_series_out
+  def ema(src, n=2):
       pass
   ```
 
@@ -214,33 +230,33 @@ btc.csv (7,940 rows), median time per call:
 
 | function | TAcharts | pandas | TAcharts / pandas |
 |---|---:|---:|---:|
-| sma | 35.5 µs | 69.9 µs | 0.51x |
-| rolling sum | 32.7 µs | 69.6 µs | 0.47x |
-| rolling mean | 34.9 µs | 70.2 µs | 0.50x |
-| rolling max | 51.6 µs | 101 µs | 0.51x |
-| rolling min | 51.4 µs | 97.7 µs | 0.53x |
-| ema | 49.7 µs | 56.4 µs | 0.88x |
-| sdev | 114 µs | 110 µs | 1.03x |
-| atr | 78.7 µs | 259 µs | 0.30x |
-| roc | 13.1 µs | 66.5 µs | 0.20x |
-| rsi | 151 µs | 228 µs | 0.66x |
-| macd | 115 µs | 156 µs | 0.74x |
+| sma | 39.7 µs | 77.6 µs | 0.51x |
+| rolling sum | 36.5 µs | 77.3 µs | 0.47x |
+| rolling mean | 39.2 µs | 78.1 µs | 0.50x |
+| rolling max | 57.2 µs | 113 µs | 0.51x |
+| rolling min | 57.1 µs | 111 µs | 0.51x |
+| ema | 66.4 µs | 63.2 µs | 1.05x |
+| sdev | 124 µs | 122 µs | 1.01x |
+| atr | 85.4 µs | 286 µs | 0.30x |
+| roc | 15 µs | 66.9 µs | 0.22x |
+| rsi | 148 µs | 226 µs | 0.65x |
+| macd | 119 µs | 160 µs | 0.74x |
 
 1,000,000 rows, median time per call:
 
 | function | TAcharts | pandas | TAcharts / pandas |
 |---|---:|---:|---:|
-| sma | 5.76 ms | 9.59 ms | 0.60x |
-| rolling sum | 5.26 ms | 9.53 ms | 0.55x |
-| rolling mean | 5.58 ms | 9.56 ms | 0.58x |
-| rolling max | 14.4 ms | 21.1 ms | 0.68x |
-| rolling min | 9.11 ms | 20 ms | 0.45x |
-| ema | 4.38 ms | 8.03 ms | 0.55x |
-| sdev | 15.4 ms | 15.5 ms | 1.00x |
-| atr | 18.1 ms | 21.3 ms | 0.85x |
-| roc | 1.11 ms | 1.55 ms | 0.71x |
-| rsi | 13.4 ms | 26.7 ms | 0.50x |
-| macd | 10.1 ms | 11.7 ms | 0.86x |
+| sma | 7.31 ms | 9.65 ms | 0.76x |
+| rolling sum | 6.78 ms | 9.54 ms | 0.71x |
+| rolling mean | 7.45 ms | 9.66 ms | 0.77x |
+| rolling max | 8.9 ms | 21.4 ms | 0.42x |
+| rolling min | 8.11 ms | 21 ms | 0.39x |
+| ema | 2.91 ms | 9.58 ms | 0.30x |
+| sdev | 16.8 ms | 16.9 ms | 1.00x |
+| atr | 21.4 ms | 23.1 ms | 0.92x |
+| roc | 1.45 ms | 1.75 ms | 0.83x |
+| rsi | 10.8 ms | 28.5 ms | 0.38x |
+| macd | 6.96 ms | 12.6 ms | 0.55x |
 
 </details>
 
@@ -248,37 +264,48 @@ Wrapper overhead on `close` as a pd.Series, median time per call:
 
 | call | btc.csv (7,940 rows) | 1,000,000 rows |
 |---|---:|---:|
-| `@pd_series_to_np_array` (identity function) | 8.89 µs | 262 µs |
-| `@args_to_dtype(np.array)` (identity function) | 3.42 µs | 242 µs |
-| `sma(series)` | 35.4 µs | 4.03 ms |
-| `sma.__wrapped__(ndarray)` (no conversion) | 26.8 µs | 3.57 ms |
+| `@pd_series_to_np_array` (identity function) | 9.57 µs | 267 µs |
+| `@args_to_dtype(np.array)` (identity function) | 4.11 µs | 271 µs |
+| `sma(series)` | 39.7 µs | 4.34 ms |
+| `sma.__wrapped__(ndarray)` (no conversion) | 29.9 µs | 4.03 ms |
 
 What the numbers show:
 * `rolling(fn="sum")` and `rolling(fn="mean")`, and `sma` built on them, use a numpy
-  cumulative sum and are about 2x faster than pandas on `btc.csv` and 1.7x to 1.8x
-  faster at 1,000,000 rows.  `atr`, which also uses it, is 3.3x and 1.2x faster.
+  cumulative sum and are about 2x faster than pandas on `btc.csv` and 1.3x to 1.4x
+  faster at 1,000,000 rows.  `atr`, which also uses it, is 3.3x and 1.1x faster.
 * `rolling` max and min take each window's extreme from one prefix and one suffix scan
   over blocks of `n` (van Herk/Gil-Werman), which is O(n) whatever the window.  They are
-  about 2x faster on `btc.csv` and 1.5x to 2.2x faster at 1,000,000 rows.
+  about 2x faster on `btc.csv` and 2.4x to 2.6x faster at 1,000,000 rows.
 * `ema`, `rsi` and `macd` solve the smoothing recurrence in blocks of numpy operations.
-  `ema` is 1.1x faster on `btc.csv` and 1.8x faster at 1,000,000 rows, `rsi` 1.5x and
-  2x, and `macd` 1.35x and 1.16x.  `ema` still passes input that holds `NaN` or `inf`
-  to pandas, because pandas skips `NaN` when it weights the average.
-* `roc` is 5x faster on `btc.csv` and 1.4x faster at 1,000,000 rows.
+  `ema` is 1.05x slower than pandas on `btc.csv` and 3.3x faster at 1,000,000 rows,
+  `rsi` is 1.5x and 2.6x faster, and `macd` 1.35x and 1.8x.  `ema` returns a
+  `pd.Series` on the input's index, as pandas' `ewm(...).mean()` does.  Building that
+  Series added about 17 µs to a call that took 50 µs when it returned an array, which
+  is the difference from pandas on `btc.csv`.  `ema` still passes input that holds `NaN`
+  or `inf` to pandas, because pandas skips `NaN` when it weights the average.
+* `roc` is 4.5x faster on `btc.csv` and 1.2x faster at 1,000,000 rows.
 * `sdev` still calls pandas and runs at its speed.  A numpy version built from
   cumulative sums was no faster at 1,000,000 rows, so it was not kept.
 * `@pd_series_to_np_array` passes a Series without `NaN` to the function without
   copying it.  The identity function returns its input, so the wrapper copies the
-  result before wrapping it, and at 1,000,000 rows that copy is most of the 262 µs.
+  result before wrapping it, and at 1,000,000 rows that copy is most of the 267 µs.
   For `sma`, the conversion and re-wrapping take about a quarter of the call on
-  `btc.csv` and about a tenth at 1,000,000 rows.
+  `btc.csv` and about 7% at 1,000,000 rows.
 
-Times from a second run were within 15% of these on every row but one: `rolling` max at
-1,000,000 rows took 14.4 ms above and 7.7 ms in the second run.  At 1,000,000 rows a
-call's time also depends on what ran before it in the same process: `sma(series)`
-measures 4.0 ms in the wrapper table but 5.8 ms as the first row of the 1,000,000-row
-times.
+A second run matched these within 15% on every row except the ones below.  At
+1,000,000 rows a call's time also depends on what ran before it in the same process:
+`sma(series)` measures 4.3 ms in the wrapper table but 7.3 ms as the first row of the
+1,000,000-row times.
 
+| row | above | second run |
+|---|---:|---:|
+| rolling max and min, `btc.csv` | 57 µs | 93 µs |
+| rolling max, 1,000,000 rows | 8.9 ms | 13.4 ms |
+| rolling min, 1,000,000 rows | 8.11 ms | 13.5 ms |
+| `sma`, 1,000,000 rows | 7.31 ms | 5.77 ms |
+| rolling sum, 1,000,000 rows | 6.78 ms | 5.23 ms |
+| rolling mean, 1,000,000 rows | 7.45 ms | 5.64 ms |
+| `roc`, 1,000,000 rows | 1.45 ms | 1.08 ms |
 ---
 
 ### Running tests

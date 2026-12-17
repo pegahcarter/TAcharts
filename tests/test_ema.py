@@ -15,7 +15,8 @@ def test_matches_pandas(btc, n):
 
     got = ema(close, n=n)
 
-    assert isinstance(got, np.ndarray)
+    assert isinstance(got, pd.Series)
+    assert got.index.equals(close.index)
     assert got[0] == close[0]
     np.testing.assert_allclose(got, pandas_ema(close, n), rtol=1e-12)
 
@@ -85,6 +86,6 @@ def test_macd_and_double_smooth_take_lists_arrays_and_series():
     src = [1.0, 4.0, 2.0, 8.0, 5.0, 7.0]
     for fn in (macd, double_smooth):
         expected = fn(pd.Series(src), 5, 3)
-        assert isinstance(expected, np.ndarray)
+        assert isinstance(expected, pd.Series)
         assert fn(src, 5, 3).tolist() == expected.tolist()
         assert fn(np.array(src), 5, 3).tolist() == expected.tolist()

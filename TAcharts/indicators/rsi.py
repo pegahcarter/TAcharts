@@ -2,11 +2,14 @@
 # -*- coding: utf-8; py-indent-offset:4 -*-
 from __future__ import absolute_import, division, print_function, unicode_literals
 
+from TAcharts.wrappers import series_in_series_out
+
 from ._ewm import _ewm, _in_range
 
 import numpy as np
 
 
+@series_in_series_out
 def rsi(src, n=2):
     """ Returns the "relative strength index", which is used to measure the velocity
     and magnitude of directional price movement. """
