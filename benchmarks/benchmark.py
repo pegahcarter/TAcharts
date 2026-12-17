@@ -131,9 +131,6 @@ def cases(df):
 # While one exists it is reported under the table instead of raised; once the
 # values match, the note stops printing and the pair is checked as usual.
 ISSUES = "https://github.com/pegahcarter/TAcharts/issues/"
-ZEROED_WINDOW = (
-    f"zeroes index n - 1, the first full window ([#28]({ISSUES}28))"
-)
 NTH_ORDER_DIFF = (
     "uses the n-th order difference, not the change over n periods, so its "
     f"values differ from pct_change(n) ([#32]({ISSUES}32))"
@@ -150,12 +147,6 @@ def check(name, ta_fn, pd_fn, start):
         return None
     if name == "roc":
         return NTH_ORDER_DIFF
-    if (
-        name in ("sma", "rolling sum", "atr")
-        and ta[start] == 0
-        and close[1:].all()
-    ):
-        return ZEROED_WINDOW
     np.testing.assert_allclose(
         ta[start:], pdv[start:], rtol=1e-6, atol=1e-9, err_msg=name
     )
