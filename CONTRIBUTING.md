@@ -52,8 +52,9 @@ Indicators live in `TAcharts/indicators`, one function per file, and are re-expo
 * **Test it** against an independent calculation, such as a straightforward loop or the
   pandas equivalent, on the bundled data (the `btc` fixture in `tests/conftest.py`) and
   on edge cases: empty input, `n` larger than the data, and `NaN`.
-* **List it** in the Methods section of the README, and add an entry under Unreleased in
-  `CHANGELOG.md`. Say so there if a change alters what existing code gets back.
+* **List it** in the Methods section of the README, and add an entry to
+  `CHANGELOG.md` under an `Unreleased` heading at the top (add the heading if there is none). Say so there if a change alters what
+  existing code gets back.
 
 If a change affects speed, rerun the benchmarks and update the README tables and the
 charts in `benchmarks/img`:
@@ -75,3 +76,16 @@ Timings vary from run to run, so say which rows moved between runs, as the READM
 * A bug found while doing something else belongs in its own issue and its own change.
 * Update the docs, comments and README text that describe what you changed, so nothing
   is left saying the old thing.
+
+## Releasing
+
+Releases are uploaded to PyPI by `.github/workflows/publish.yml` through
+[trusted publishing](https://docs.pypi.org/trusted-publishers/), so there is no API token.
+
+1. Set `version` in `pyproject.toml` and rename `Unreleased` in `CHANGELOG.md` to that
+   version. Merge both to `master` once CI passes.
+2. Publish a GitHub release whose tag is `v` plus the version, for example `v1.0.0`, from
+   `master`. The workflow fails if the tag and the version differ.
+3. Approve the run if the `pypi` environment has required reviewers.
+
+PyPI does not accept the same version twice, so a bad release needs a new version number.
