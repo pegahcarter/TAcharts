@@ -53,6 +53,8 @@ vectorization over built-in pandas methods when possible.
 
 ### How it works
 #### Create your DataFrame
+`OHLCV` downloads the sample CSVs on first use and caches them in `~/.cache/TAcharts/ohlcv` (or `$XDG_CACHE_HOME/TAcharts/ohlcv`).
+
 ```python
 # NOTE: we are using 1-hour BTC OHLCV data from 2019.01.01 00:00:00 to 2019.12.31 23:00:00
 from TAcharts.utils.ohlcv import OHLCV

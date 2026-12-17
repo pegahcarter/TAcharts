@@ -24,10 +24,7 @@ class Renko:
             except:
                 raise FileNotFoundError(f"{filename_abs_path}\n\nDoes not exist.")
         elif df is None:
-            try:
-                df = demo_df()
-            except:
-                return f"Figure out a dataset or connect to the internet, ya goof"
+            df = demo_df()
 
         # Work on a copy with lowercase headers so the caller's df is untouched
         df = df.copy()
