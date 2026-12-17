@@ -16,6 +16,20 @@
   1.05x the time of pandas instead of 0.88x, and 3.3x faster at 1,000,000 rows. The README
   benchmarks and charts are from a new run.
 
+### Added
+
+* Type hints for the public API and a `py.typed` marker. An indicator is typed to return
+  the kind of array it is given, a Series for a Series and an ndarray for an ndarray,
+  and mypy runs in CI.
+* Docstrings for every public function and class, with examples that pytest runs.
+* `CONTRIBUTING.md`.
+
+### Changed
+
+* `Renko.set_brick_size` raises `ValueError` when it has no brick size, which is when
+  `auto=False` and no `brick_size` is given. It used to store `None`, and `build`
+  failed later.
+
 ## 1.0.0
 
 Changes since 0.0.29, the last release on PyPI.
