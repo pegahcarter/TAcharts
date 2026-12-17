@@ -37,8 +37,8 @@ Changes since 0.0.29, the last release on PyPI.
 ### Packaging
 
 * Relicensed under MIT. The repository held the GPLv3 text while the package metadata
-  and PyPI declared MIT. The license is an SPDX expression and `pyproject.toml` requires
-  setuptools 77 or later.
+  and PyPI declared MIT. The license is an SPDX expression, and the package metadata
+  moved from `setup.py` to `pyproject.toml`, which requires setuptools 77 or later.
 * The package is marked Production/Stable. The author is Carter Carlson, and the URL
   and README images point at `pegahcarter/TAcharts`.
 * Dependency floors are set to versions with Python 3.9 wheels, and CI runs the tests on
