@@ -1,4 +1,5 @@
 import numpy as np
+import pandas as pd
 import pytest
 from numpy.lib.stride_tricks import as_strided
 
@@ -86,3 +87,53 @@ def test_mean_drift_on_long_series_is_small():
 
     windows = windows_of(src[-1000:], n)
     np.testing.assert_allclose(got[-len(windows):], windows.mean(axis=1), rtol=1e-9)
+
+
+@pytest.mark.parametrize("fn", ["max", "min"])
+@pytest.mark.parametrize("length", [1, 2, 19, 20, 21, 40, 41, 97])
+@pytest.mark.parametrize("n", [1, 2, 3, 7, 20])
+def test_extreme_matches_windows(fn, length, n):
+    # Lengths around multiples of n cover a tail shorter than one block
+    src = np.random.default_rng(length * 31 + n).normal(size=length)
+
+    got = rolling(src, fn=fn, n=n)
+
+    if n > length:
+        assert got.tolist() == [0.0] * length
+        return
+    assert np.all(got[: n - 1] == 0)
+    assert np.array_equal(got[n - 1 :], getattr(np, fn)(windows_of(src, n), axis=1))
+
+
+@pytest.mark.parametrize("fn", ["max", "min"])
+def test_extreme_over_whole_series(fn):
+    src = np.array([3.0, -1.0, 5.0, 2.0])
+
+    assert rolling(src, fn=fn, n=4).tolist() == [0.0, 0.0, 0.0, getattr(np, fn)(src)]
+
+
+@pytest.mark.parametrize("fn", ["max", "min"])
+def test_extreme_matches_pandas_on_long_series(fn):
+    src = pd.Series(np.random.default_rng(2).normal(size=100_003))
+
+    got = rolling(src, fn=fn, n=20)
+
+    assert np.array_equal(got[19:], getattr(src.rolling(20), fn)()[19:])
+
+
+@pytest.mark.parametrize("fn", ["max", "min"])
+def test_extreme_nan_only_reaches_windows_that_hold_it(fn):
+    # ndarray input is not NaN-filled; NaN propagates through np.maximum/np.minimum
+    src = np.arange(10.0)
+    src[5] = np.nan
+
+    got = rolling(src, fn=fn, n=3)
+
+    assert np.isnan(got[5:8]).all()
+    assert not np.isnan(np.delete(got, [5, 6, 7])).any()
+
+
+@pytest.mark.parametrize("fn", ["sum", "mean", "max", "min"])
+def test_window_must_be_positive(fn):
+    with pytest.raises(ValueError):
+        rolling(np.array([1.0, 2.0]), fn=fn, n=0)
