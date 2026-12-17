@@ -30,11 +30,12 @@ def test_cmf_positional_window(btc):
 
 
 def test_data_argument_is_still_converted(btc):
-    # rsi is decorated with args_to_dtype(list) and indexes like a sequence
-    got = rsi(btc["close"].to_numpy(), 14)
+    # tsi is decorated with args_to_dtype(pd.Series); a list only works converted
+    got = tsi(btc["close"].tolist(), 25, 13)
 
-    assert np.allclose(got, rsi(btc["close"].tolist(), n=14))
+    expected = tsi(btc["close"].to_numpy(), slow=25, fast=13)
+    assert np.allclose(got, expected, equal_nan=True)
 
 
 def test_wrapped_function_keeps_name():
-    assert ema.__name__ == "ema"
+    assert sdev.__name__ == "sdev"
