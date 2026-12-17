@@ -21,14 +21,14 @@ that many candles into one.
 
 
 #### Indicators Without Chart Functionality
-* `atr(high, low, close, n=2)`: average true range from candlestick data
+* `atr(high, low, close, n=14)`: average true range from candlestick data
 * `cmf(df, n=2)`: Chaikin Money Flow of an OHLCV dataset
-* `double_smooth(src, n_slow, n_fast)`: The smoothed value of two EMAs
+* `double_smooth(src, slow=25, fast=13)`: The smoothed value of two EMAs
 * `ema(src, n=2)`: exponential moving average for a list of `src` across `n` periods
 * `macd(src, slow=25, fast=13)`: moving average convergence/divergence of `src`
 * `mmo(src, n=2)`: Murrey Math oscillator of `src`
 * `roc(src, n=2)`: rate of change of `src` across `n` periods
-* `rolling(src, n=2, fn=None, axis=1)`: rolling `sum`, `max`, `min`, `mean`, or `median` of `src` across `n` periods
+* `rolling(src, n=2, fn=None, axis=1)`: rolling `sum`, `mean`, `max`, or `min` of `src` across `n` periods (`axis` is unused)
 * `rsi(src, n=2)`: relative strength index of `src` across `n` periods
 * `sdev(src, n=2)`: standard deviation across n periods
 * `sma(src, n=2)`: simple moving average of `src` across `n` periods
