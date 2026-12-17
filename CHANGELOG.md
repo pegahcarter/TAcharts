@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased
+
+### Breaking
+
+* Every indicator returns a `pd.Series` on the input's index when given a `pd.Series`
+  (or, for `cmf`, a DataFrame), and an `np.ndarray` otherwise. `cmf`, `double_smooth`,
+  `ema`, `macd`, `rsi`, `sdev` and `tsi` returned arrays for a Series, and
+  `td_sequential` returned a list for an array
+  ([#46](https://github.com/pegahcarter/TAcharts/issues/46)). Code that indexes the
+  result by position, such as `ema(close)[0]`, needs `.iloc` or `.to_numpy()` when the
+  input is a Series with a non-default index.
+* New `series_in_series_out` wrapper, which does this without filling `NaN`.
+* `ema` on a Series builds its result Series, which takes about 17 µs: on `btc.csv` it is now
+  1.05x the time of pandas instead of 0.88x, and 3.3x faster at 1,000,000 rows. The README
+  benchmarks and charts are from a new run.
+
 ## 1.0.0
 
 Changes since 0.0.29, the last release on PyPI.
