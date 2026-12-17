@@ -46,6 +46,8 @@ vectorization over built-in pandas methods when possible.
   on 1-hour candlestick data (`interval=4`).
 * `intersection(a0, a1, b0, b1)`: find the intersection coordinates between vector
   A and vector B
+* `parse_dates(dates)`: convert dates to datetimes, accepting the `YYYY:MM:DD HH:MM:SS`
+  format of the bundled OHLCV CSVs
 
 ---
 

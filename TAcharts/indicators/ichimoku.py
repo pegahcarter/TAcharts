@@ -4,6 +4,7 @@ from __future__ import absolute_import, division, print_function, unicode_litera
 
 from TAcharts.utils.group_candles import group_candles
 from TAcharts.utils.draw_candlesticks import draw_candlesticks
+from TAcharts.utils.parse_dates import parse_dates
 
 from .rolling import rolling
 
@@ -48,7 +49,7 @@ class Ichimoku:
         """ Append `displacement` rows of future dates so the senkou spans can be
         shifted past the last candle """
 
-        dates = pd.to_datetime(self.df["date"])
+        dates = parse_dates(self.df["date"])
         last_date = dates.iat[-1]
         window = last_date - dates.iat[-2]
         new_dates = [last_date + window * (1 + i) for i in range(displacement)]
@@ -112,7 +113,7 @@ class Ichimoku:
 
         x = self.df["date"]
         try:
-            x = pd.to_datetime(x)
+            x = parse_dates(x)
         except:
             x = range(len(self.df))
 
