@@ -22,6 +22,6 @@ def mmo(src, n=2):
     midline = lowest + rng_multiplier * 4
 
     _mmo = (src - midline) / rng
-    _mmo[:n] = 0
+    _mmo[: n - 1] = 0
 
     return _mmo

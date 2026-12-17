@@ -11,9 +11,9 @@ def test_build_matches_pandas_rolling(btc):
     mean = btc["close"].rolling(n).mean()
     std = btc["close"].rolling(n).std()
 
-    assert np.allclose(bands["sma"][n:], mean[n:])
-    assert np.allclose(bands["h_band"][n:], (mean + ndev * std)[n:])
-    assert np.allclose(bands["l_band"][n:], (mean - ndev * std)[n:])
+    assert np.allclose(bands["sma"][n - 1 :], mean[n - 1 :])
+    assert np.allclose(bands["h_band"][n - 1 :], (mean + ndev * std)[n - 1 :])
+    assert np.allclose(bands["l_band"][n - 1 :], (mean - ndev * std)[n - 1 :])
 
 
 def test_readme_example_plots(btc):

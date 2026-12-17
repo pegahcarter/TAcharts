@@ -29,6 +29,6 @@ def cmf(df, n=2):
     vol_roll = rolling(volume, fn="sum", n=n)
 
     _chaikin_money_flow = avg_roll / vol_roll
-    _chaikin_money_flow[:n] = 0
+    _chaikin_money_flow[: n - 1] = 0
 
     return _chaikin_money_flow

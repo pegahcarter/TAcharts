@@ -20,7 +20,7 @@ def rolling(src, n=2, fn=None, axis=1):
     if fn == "sum":
         _rolling = src.cumsum()
         _rolling[n:] = _rolling[n:] - _rolling[:-n]
-        _rolling[:n] = 0
+        _rolling[: n - 1] = 0
         return _rolling
     # rolling max, min, or mean
     elif fn in ["max", "min", "mean"]:

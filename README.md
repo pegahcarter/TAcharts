@@ -10,9 +10,13 @@ vectorization over built-in pandas methods when possible.
 
 ### Methods
 #### Indicators With Chart Functionality
-* `Bollinger(df=None, filename=None, interval=None, n=20, ndev=2)`: Bollinger Bands
+* `Bollinger(df=None, filename=None, interval=None)`: Bollinger Bands
 * `Ichimoku(df=None, filename=None, interval=None)`: Ichimoku Cloud
 * `Renko(df=None, filename=None, interval=None)`: Renko Chart
+
+Each takes a DataFrame `df` or a CSV `filename` relative to the working directory.
+With neither, it loads the 1-hour BTC data that `OHLCV` provides. `interval` groups
+that many candles into one.
 
 
 #### Indicators Without Chart Functionality
