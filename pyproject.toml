@@ -2,3 +2,56 @@
 # setuptools 77 added support for SPDX license expressions.
 requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
+
+[project]
+name = "TAcharts"
+version = "1.0.0"
+description = "TA Charting tool"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Carter Carlson", email = "pegahcarter@gmail.com" }]
+keywords = [
+  "TA",
+  "technical-analysis",
+  "mathematics",
+  "algorithms",
+  "trading",
+  "statistics",
+  "crypto",
+  "cryptocurrency",
+  "ohlc",
+  "ohlcv",
+]
+requires-python = ">=3.9"
+# pandas 1.3 imports pkg_resources when TAcharts registers its matplotlib
+# converters, and setuptools 82 no longer ships pkg_resources. numpy 1.19.3
+# and matplotlib 3.3.3 are the oldest releases with Python 3.9 wheels.
+dependencies = [
+  "pandas>=1.4.0",
+  "numpy>=1.19.3",
+  "matplotlib>=3.3.3",
+]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
+  "Intended Audience :: Developers",
+]
+
+[project.urls]
+Homepage = "https://github.com/pegahcarter/TAcharts"
+
+[project.optional-dependencies]
+# pytest.ini sets `pythonpath`, which pytest added in 7.0. tomli reads pyproject.toml
+# in test_dependencies on Python before 3.11.
+test = ["pytest>=7.0.0", "tomli>=1.1.0; python_version<'3.11'"]
+
+[tool.setuptools.packages.find]
+include = ["TAcharts*"]

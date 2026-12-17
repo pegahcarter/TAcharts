@@ -4,16 +4,18 @@ import os
 import re
 import sysconfig
 
+try:
+    import tomllib
+except ImportError:  # Python before 3.11
+    import tomli as tomllib
+
 from conftest import ROOT
 
 
 def install_requires():
-    tree = ast.parse(open(os.path.join(ROOT, "setup.py")).read())
-    for node in ast.walk(tree):
-        if isinstance(node, ast.keyword) and node.arg == "install_requires":
-            reqs = ast.literal_eval(node.value)
-            return {re.split(r"[<>=!~;\[ ]", req)[0] for req in reqs}
-    raise AssertionError("setup.py has no install_requires")
+    with open(os.path.join(ROOT, "pyproject.toml"), "rb") as f:
+        reqs = tomllib.load(f)["project"]["dependencies"]
+    return {re.split(r"[<>=!~;\[ ]", req)[0] for req in reqs}
 
 
 def imported_modules():

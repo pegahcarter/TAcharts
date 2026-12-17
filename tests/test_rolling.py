@@ -10,7 +10,7 @@ from TAcharts.indicators.sma import sma
 
 
 def windows_of(src, n):
-    # sliding_window_view needs numpy 1.20, above the setup.py floor
+    # sliding_window_view needs numpy 1.20, above the pyproject.toml floor
     return as_strided(src, shape=(len(src) - n + 1, n), strides=src.strides * 2)
 
 
