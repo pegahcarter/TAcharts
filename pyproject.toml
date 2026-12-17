@@ -52,6 +52,14 @@ Homepage = "https://github.com/pegahcarter/TAcharts"
 # pytest.ini sets `pythonpath`, which pytest added in 7.0. tomli reads pyproject.toml
 # in test_dependencies on Python before 3.11.
 test = ["pytest>=7.0.0", "tomli>=1.1.0; python_version<'3.11'"]
+typing = ["mypy", "pandas-stubs"]
 
 [tool.setuptools.packages.find]
 include = ["TAcharts*"]
+
+[tool.setuptools.package-data]
+TAcharts = ["py.typed"]
+
+[tool.mypy]
+files = ["TAcharts", "tests/typing_usage.py"]
+ignore_missing_imports = true

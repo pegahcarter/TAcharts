@@ -1,30 +1,33 @@
 #!/usr/bin/env python
 # -*- coding: utf-8; py-indent-offset:4 -*-
-from __future__ import absolute_import, division, print_function, unicode_literals
+from __future__ import absolute_import, annotations, division, print_function, unicode_literals
 
 import functools
+from typing import Any, Callable, cast
 
 import pandas as pd
 import numpy as np
 
+from ._typing import F
 
-def args_to_dtype(dtype):
+
+def args_to_dtype(dtype: type) -> Callable[[F], F]:
     """ Convert the first positional argument (the data) to `dtype`.  Later
     positional arguments, such as window lengths, are passed through unchanged. """
 
-    def format_args(fn):
+    def format_args(fn: F) -> F:
         @functools.wraps(fn)
         def wrapper(*args, **kwargs):
             if args and type(args[0]) != dtype:
                 args = (dtype(args[0]),) + args[1:]
             return fn(*args, **kwargs)
 
-        return wrapper
+        return cast(F, wrapper)
 
     return format_args
 
 
-def _series_to_array(series):
+def _series_to_array(series: pd.Series) -> np.ndarray:
     """ The Series as a numpy.array with NaN filled as 0.  A numeric Series without
     NaN is returned without a copy, so the array may share the Series' memory. """
 
@@ -37,7 +40,7 @@ def _series_to_array(series):
     return series.fillna(0).to_numpy()
 
 
-def pd_series_to_np_array(fn):
+def pd_series_to_np_array(fn: F) -> F:
     """ Convert each pandas.Series positional argument to a numpy.array, with NaN
     filled as 0.  If the first argument is a pandas.Series and the result has one
     value per row, the result is returned as a pandas.Series on that index.
@@ -45,7 +48,7 @@ def pd_series_to_np_array(fn):
     An array may share memory with its Series, so `fn` must not write into it. """
 
     @functools.wraps(fn)
-    def wrapper(*args, **kwargs):
+    def wrapper(*args: Any, **kwargs: Any) -> Any:
         index = args[0].index if args and isinstance(args[0], pd.Series) else None
 
         args = tuple(
@@ -63,17 +66,17 @@ def pd_series_to_np_array(fn):
             return pd.Series(data=result, index=index, copy=copy)
         return result
 
-    return wrapper
+    return cast(F, wrapper)
 
 
-def series_in_series_out(fn):
+def series_in_series_out(fn: F) -> F:
     """ Return the result as a pandas.Series on the index of the first argument when
     that is a pandas.Series or DataFrame and the result has one value per row, and as
     a numpy.array when it is not.  Arguments are passed to `fn` unchanged, so NaN is
     not filled as `pd_series_to_np_array` does. """
 
     @functools.wraps(fn)
-    def wrapper(*args, **kwargs):
+    def wrapper(*args: Any, **kwargs: Any) -> Any:
         first = args[0] if args else None
         index = first.index if isinstance(first, (pd.Series, pd.DataFrame)) else None
         result = fn(*args, **kwargs)
@@ -99,4 +102,4 @@ def series_in_series_out(fn):
         )
         return pd.Series(data=result, index=index, copy=copy)
 
-    return wrapper
+    return cast(F, wrapper)

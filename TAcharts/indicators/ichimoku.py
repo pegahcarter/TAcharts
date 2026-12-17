@@ -1,6 +1,8 @@
 #!/usr/bin/env python
 # -*- coding: utf-8; py-indent-offset:4 -*-
-from __future__ import absolute_import, division, print_function, unicode_literals
+from __future__ import absolute_import, annotations, division, print_function, unicode_literals
+
+from typing import Any, Dict, Optional
 
 from TAcharts.utils.load_df import load_df
 from TAcharts.utils.draw_candlesticks import draw_candlesticks
@@ -16,13 +18,37 @@ import pandas as pd
 
 
 class Ichimoku:
-    def __init__(self, df=None, filename=None, interval=None):
+    """Ichimoku Cloud: two trend lines, a lagging price line and a shaded cloud.
+
+    Create it, call ``build`` and then ``plot``.
+
+    Args:
+        df: Candles with ``date``, ``open``, ``high``, ``low``, ``close`` and ``volume``
+            columns, in any letter case. It is copied and not modified.
+        filename: A CSV of candles, relative to the working directory. It takes
+            priority over ``df``.
+        interval: If given, candles are grouped in sets of this many. With no ``df``
+            and no ``filename``, the bundled 1-hour BTC data is used.
+
+    Example:
+        >>> from TAcharts.indicators import Ichimoku
+        >>> i = Ichimoku()  # doctest: +SKIP
+        >>> i.build(20, 60, 120, 30)  # doctest: +SKIP
+        >>> i.plot()  # doctest: +SKIP
+    """
+
+    def __init__(
+        self,
+        df: Optional[pd.DataFrame] = None,
+        filename: Optional[str] = None,
+        interval: Optional[int] = None,
+    ) -> None:
         self.df = load_df(df, filename, interval)
-        self.ichimoku = {}
+        self.ichimoku: Dict[str, pd.Series] = {}
 
         self._validate_data(interval)
 
-    def _validate_data(self, interval):
+    def _validate_data(self, interval: Optional[int]) -> None:
         """ Make sure we have enough data to form the cloud """
 
         if interval and interval > len(self.df):
@@ -30,7 +56,7 @@ class Ichimoku:
                 f"Error: make sure the dataset has more than {interval} rows."
             )
 
-    def _extend_window(self, displacement):
+    def _extend_window(self, displacement: int) -> None:
         """ Append `displacement` rows of future dates so the senkou spans can be
         shifted past the last candle """
 
@@ -45,14 +71,14 @@ class Ichimoku:
         )
         return
 
-    def _build_lines(self, **kwargs):
+    def _build_lines(self, **kwargs: int) -> None:
         for key, val in kwargs.items():
             high = rolling(self.df["high"], fn="max", n=val)
             low = rolling(self.df["low"], fn="min", n=val)
             self.ichimoku[key] = (high + low) / 2
         return
 
-    def _build_spans(self, senkou_b_interval, displacement):
+    def _build_spans(self, senkou_b_interval: int, displacement: int) -> None:
         # Lines were built on the real candles; future rows have no value
         for key in ["tenkan", "kijun", "senkou_b"]:
             self.ichimoku[key] = self.ichimoku[key].reindex(self.df.index)
@@ -70,8 +96,38 @@ class Ichimoku:
         self.df = self.df.iloc[start:]
         return
 
-    def build(self, tenkan_interval, kijun_interval, senkou_b_interval, displacement):
-        """ Create Ichimoku data """
+    def build(
+        self,
+        tenkan_interval: int,
+        kijun_interval: int,
+        senkou_b_interval: int,
+        displacement: int,
+    ) -> Dict[str, pd.Series]:
+        """Calculate the Ichimoku lines.
+
+        Each line is the midpoint of the highest high and lowest low over a window.
+
+        Args:
+            tenkan_interval: Window of ``tenkan``, the conversion line.
+            kijun_interval: Window of ``kijun``, the base line.
+            senkou_b_interval: Window of ``senkou_b``, the second leading span.
+            displacement: Periods ``senkou_a`` and ``senkou_b`` are shifted forward
+                and ``chikou`` backward.
+
+        Returns:
+            A dict of Series: ``tenkan``, ``kijun``, ``senkou_a`` (the mean of
+            ``tenkan`` and ``kijun``, shifted forward), ``senkou_b`` (shifted
+            forward) and ``chikou`` (the close, shifted backward). The dict is also
+            kept as ``ichimoku``.
+
+            Rows without a full window are dropped: ``build`` replaces ``df`` with
+            the candles after the first ``senkou_b_interval + displacement`` rows,
+            plus ``displacement`` rows of future dates so the cloud can extend past
+            the last candle.
+
+        Raises:
+            AssertionError: ``df`` has fewer than ``senkou_b_interval`` rows.
+        """
 
         self._validate_data(senkou_b_interval)
 
@@ -93,10 +149,15 @@ class Ichimoku:
 
         return self.ichimoku
 
-    def plot(self):
+    def plot(self) -> None:
+        """Show a candlestick chart with the lines and the cloud.
+
+        The cloud is green where ``senkou_a`` is above ``senkou_b`` and red where it
+        is below. Call ``build`` first.
+        """
         fig, ax = plt.subplots(figsize=(30, 10))
 
-        x = self.df["date"]
+        x: Any = self.df["date"]
         try:
             x = parse_dates(x)
         except:

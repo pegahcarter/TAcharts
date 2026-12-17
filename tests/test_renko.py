@@ -89,3 +89,12 @@ def test_reversal_needs_two_full_bricks():
     assert renko["price"] == [100.0, 110.0, 120.0, 100.0, 90.0, 80.0]
     # 105 is only 1.5 bricks below the 120 top; the reversal waits for 95
     assert renko["index"] == [0, 1, 1, 3, 4, 4]
+
+
+def test_no_brick_size_and_no_auto_raises(btc):
+    with pytest.raises(ValueError, match="brick_size"):
+        Renko(btc).set_brick_size(auto=False)
+
+
+def test_explicit_brick_size_is_used_as_given(btc):
+    assert Renko(btc).set_brick_size(brick_size=25.0, auto=False) == 25.0

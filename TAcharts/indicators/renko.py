@@ -1,6 +1,8 @@
 #!/usr/bin/env python
 # -*- coding: utf-8; py-indent-offset:4 -*-
-from __future__ import absolute_import, division, print_function, unicode_literals
+from __future__ import absolute_import, annotations, division, print_function, unicode_literals
+
+from typing import Dict, List, Optional, Sequence
 
 from TAcharts.utils.load_df import load_df
 
@@ -10,10 +12,41 @@ import matplotlib.pyplot as plt
 import matplotlib.patches as patches
 
 import numpy as np
+import pandas as pd
 
 
 class Renko:
-    def __init__(self, df=None, filename=None, interval=None):
+    """Renko chart: bricks of a fixed price size that ignore time.
+
+    A brick is added each time the close moves one brick size beyond the last brick,
+    and a reversal needs two bricks. Create it, call ``set_brick_size``, then
+    ``build`` and ``plot``.
+
+    Args:
+        df: Candles with ``date``, ``open``, ``high``, ``low``, ``close`` and ``volume``
+            columns, in any letter case. It is copied and not modified.
+        filename: A CSV of candles, relative to the working directory. It takes
+            priority over ``df``.
+        interval: If given, candles are grouped in sets of this many. With no ``df``
+            and no ``filename``, the bundled 1-hour BTC data is used.
+
+    Example:
+        >>> from TAcharts.indicators import Renko
+        >>> r = Renko()  # doctest: +SKIP
+        >>> r.set_brick_size(auto=True, atr_interval=2)  # doctest: +SKIP
+        >>> r.build()  # doctest: +SKIP
+        >>> r.plot()  # doctest: +SKIP
+    """
+
+    brick_size: float
+    renko: Dict[str, list]
+
+    def __init__(
+        self,
+        df: Optional[pd.DataFrame] = None,
+        filename: Optional[str] = None,
+        interval: Optional[int] = None,
+    ) -> None:
         df = load_df(df, filename, interval)
 
         # Shift date once to account for close
@@ -21,13 +54,34 @@ class Renko:
 
         self.df = df
 
-    def set_brick_size(self, brick_size=None, auto=True, atr_interval=14):
-        """ Setting brick size """
+    def set_brick_size(
+        self,
+        brick_size: Optional[float] = None,
+        auto: bool = True,
+        atr_interval: int = 14,
+    ) -> float:
+        """Set the size of a brick, in price units.
+
+        Args:
+            brick_size: The size to use. It takes priority over ``auto``.
+            auto: If true and no ``brick_size`` is given, use the median average true
+                range of ``atr_interval`` candles, skipping its warm-up values.
+            atr_interval: Candles in the average true range.
+
+        Returns:
+            The brick size, also kept as ``brick_size``.
+
+        Raises:
+            ValueError: ``auto`` is used but ``df`` has no more rows than
+                ``atr_interval``, or there is no ``brick_size`` and ``auto`` is false.
+        """
 
         self.brick_size = self._optimize_brick_size(auto, brick_size, atr_interval)
         return self.brick_size
 
-    def _optimize_brick_size(self, auto, brick_size, atr_interval):
+    def _optimize_brick_size(
+        self, auto: bool, brick_size: Optional[float], atr_interval: int
+    ) -> float:
         """ Helper function to get optimal brick size based on ATR """
 
         if auto and not brick_size:
@@ -39,9 +93,11 @@ class Renko:
             )
             # Skip the n - 1 warm-up values, which sma() leaves as 0
             brick_size = np.median(np.asarray(average_true_range)[atr_interval - 1 :])
+        if brick_size is None:
+            raise ValueError("Enter a brick_size or set auto=True.")
         return brick_size
 
-    def _apply_renko(self, i, price):
+    def _apply_renko(self, i: int, price: float) -> None:
         """ Determine if there are any new bricks to paint with current price """
 
         num_bricks = 0
@@ -67,7 +123,7 @@ class Renko:
 
         return
 
-    def _update_renko(self, i, direction, brick_multiplier=1):
+    def _update_renko(self, i: int, direction: float, brick_multiplier: int = 1) -> None:
         """ Append price and new block to renko dict """
 
         renko_price = self.renko["price"][-1] + (
@@ -79,8 +135,17 @@ class Renko:
         self.renko["date"].append(self.df["date"].iat[i])
         return
 
-    def build(self):
-        """ Create Renko data """
+    def build(self) -> Dict[str, list]:
+        """Build the bricks from the closing prices.
+
+        The first brick sits at the first close rounded down to a multiple of the
+        brick size. Call ``set_brick_size`` first.
+
+        Returns:
+            A dict of lists with one entry per brick: ``index`` (the row of ``df``
+            that made it), ``date``, ``price`` and ``direction`` (1 for up, -1 for
+            down, 0 for the first brick). It is also kept as ``renko``.
+        """
 
         units = self.df["close"].iat[0] // self.brick_size
         start_price = units * self.brick_size
@@ -100,7 +165,19 @@ class Renko:
 
         return self.renko
 
-    def plot(self, num_bricks=None, signal_indices=None):
+    def plot(
+        self,
+        num_bricks: Optional[int] = None,
+        signal_indices: Optional[Sequence[int]] = None,
+    ) -> None:
+        """Show the bricks as a chart.
+
+        Green bricks are up and red are down. Call ``build`` first.
+
+        Args:
+            num_bricks: Show only the last this many bricks.
+            signal_indices: Brick positions to mark with a vertical line.
+        """
 
         prices = self.renko["price"]
         directions = self.renko["direction"]

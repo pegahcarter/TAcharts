@@ -306,6 +306,7 @@ A second run matched these within 15% on every row except the ones below.  At
 | rolling sum, 1,000,000 rows | 6.78 ms | 5.23 ms |
 | rolling mean, 1,000,000 rows | 7.45 ms | 5.64 ms |
 | `roc`, 1,000,000 rows | 1.45 ms | 1.08 ms |
+
 ---
 
 ### Running tests
@@ -313,3 +314,12 @@ A second run matched these within 15% on every row except the ones below.  At
 pip install -r requirements.txt
 pytest
 ```
+
+`pytest` also runs the examples in the docstrings. To type-check, run
+`pip install -e ".[typing]"` and then `mypy`.
+
+---
+
+### Contributing
+See [CONTRIBUTING.md](CONTRIBUTING.md) for how to set up, what a new indicator needs and
+how to write commits and pull requests.

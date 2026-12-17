@@ -1,6 +1,8 @@
 #!/usr/bin/env python
 # -*- coding: utf-8; py-indent-offset:4 -*-
-from __future__ import absolute_import, division, print_function, unicode_literals
+from __future__ import absolute_import, annotations, division, print_function, unicode_literals
+
+from typing import Any, Dict, Optional
 
 from TAcharts.utils.load_df import load_df
 from TAcharts.utils.draw_candlesticks import draw_candlesticks
@@ -8,17 +10,46 @@ from TAcharts.utils.parse_dates import parse_dates
 
 import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
+import pandas as pd
 
 from .sma import sma
 from .sdev import sdev
 
 
 class Bollinger:
-    def __init__(self, df=None, filename=None, interval=None):
-        self.df = load_df(df, filename, interval)
-        self.bollinger = {}
+    """Bollinger Bands: a moving average with bands a number of standard deviations
+    above and below it.
 
-    def _validate_data(self, interval):
+    Create it, call ``build`` and then ``plot``.
+
+    Args:
+        df: Candles with ``date``, ``open``, ``high``, ``low``, ``close`` and ``volume``
+            columns, in any letter case. It is copied and not modified.
+        filename: A CSV of candles, relative to the working directory. It takes
+            priority over ``df``.
+        interval: If given, candles are grouped in sets of this many. With no ``df``
+            and no ``filename``, the bundled 1-hour BTC data is used.
+
+    Example:
+        >>> from TAcharts.indicators import Bollinger
+        >>> b = Bollinger()  # doctest: +SKIP
+        >>> b.build(n=20, ndev=2)  # doctest: +SKIP
+        >>> b.plot()  # doctest: +SKIP
+    """
+
+    n: int
+    ndev: float
+
+    def __init__(
+        self,
+        df: Optional[pd.DataFrame] = None,
+        filename: Optional[str] = None,
+        interval: Optional[int] = None,
+    ) -> None:
+        self.df = load_df(df, filename, interval)
+        self.bollinger: Dict[str, pd.Series] = {}
+
+    def _validate_data(self, interval: Optional[int]) -> None:
         """ Make sure we have enough data """
 
         if interval and interval > len(self.df):
@@ -26,8 +57,22 @@ class Bollinger:
                 f"Error: make sure the dataset has more than {interval} rows."
             )
 
-    def build(self, n=20, ndev=2):
-        """ Create Bollinger data """
+    def build(self, n: int = 20, ndev: float = 2) -> Dict[str, pd.Series]:
+        """Calculate the bands of the closing price.
+
+        Args:
+            n: Candles in the moving average and the standard deviation.
+            ndev: Standard deviations between the average and each band.
+
+        Returns:
+            A dict of Series on the index of ``df``: ``sma`` (the simple moving
+            average), ``h_band`` (average plus ``ndev`` standard deviations) and
+            ``l_band`` (average minus). The first ``n - 1`` values of ``sma`` are 0
+            and of the bands are ``NaN``. The dict is also kept as ``bollinger``.
+
+        Raises:
+            AssertionError: ``df`` has fewer than ``n`` rows.
+        """
 
         self._validate_data(n)
 
@@ -44,9 +89,14 @@ class Bollinger:
         self.ndev = ndev
         return self.bollinger
 
-    def plot(self):
+    def plot(self) -> None:
+        """Show a candlestick chart with the average and both bands.
+
+        Call ``build`` first.
+        """
         fig, ax = plt.subplots(1, figsize=(20, 10))
 
+        x: Any
         try:
             x = parse_dates(self.df["date"])
         except:
