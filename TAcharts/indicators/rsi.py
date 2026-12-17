@@ -17,7 +17,7 @@ def rsi(src, n=2):
     up = seed[seed > 0].sum() / n
     down = -seed[seed < 0].sum() / n
 
-    _rsi = np.zeros_like(src)
+    _rsi = np.zeros_like(src, dtype=float)
     _rsi[:n] = 100.0 - 100.0 / (1.0 + up / down)
 
     for i in range(n, len(src)):
