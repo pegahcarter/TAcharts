@@ -3,6 +3,7 @@
 from __future__ import absolute_import, division, print_function, unicode_literals
 
 from TAcharts.utils.demo_df import demo_df
+from TAcharts.utils.group_candles import group_candles
 
 from .atr import atr
 
@@ -28,6 +29,10 @@ class Renko:
             except:
                 return f"Figure out a dataset or connect to the internet, ya goof"
 
+        # Work on a copy with lowercase headers so the caller's df is untouched
+        df = df.copy()
+        df.columns = [col.lower() for col in df]
+
         # Group candles if necessary
         if interval:
             df = group_candles(df, interval)
@@ -40,9 +45,6 @@ class Renko:
     def set_brick_size(self, brick_size=None, auto=True, atr_interval=14):
         """ Setting brick size """
 
-        if len(self.df) < atr_interval:
-            raise ValueError("ATR interval is longer than historical data.")
-
         self.brick_size = self._optimize_brick_size(auto, brick_size, atr_interval)
         return self.brick_size
 
@@ -50,18 +52,23 @@ class Renko:
         """ Helper function to get optimal brick size based on ATR """
 
         if auto and not brick_size:
+            if len(self.df) <= atr_interval:
+                raise ValueError("ATR interval is longer than historical data.")
+
             average_true_range = atr(
                 self.df["high"], self.df["low"], self.df["close"], n=atr_interval
             )
-            brick_size = np.median(average_true_range)
+            # Skip the warm-up values, which sma() leaves as 0
+            brick_size = np.median(np.asarray(average_true_range)[atr_interval:])
         return brick_size
 
-    def _apply_renko(self, i):
+    def _apply_renko(self, i, price):
         """ Determine if there are any new bricks to paint with current price """
 
         num_bricks = 0
 
-        gap = (self.close[i] - self.renko["price"][-1]) // self.brick_size
+        # Truncate toward zero: floor division counts a partial drop as a full brick
+        gap = np.trunc((price - self.renko["price"][-1]) / self.brick_size)
         direction = np.sign(gap)
         # No gap means there's not a new brick
         if direction == 0:
@@ -108,8 +115,9 @@ class Renko:
         }
 
         # Run price feed through our renko model
-        for i in range(1, len(self.close)):
-            self._apply_renko(i)
+        close = self.df["close"].to_numpy()
+        for i in range(1, len(close)):
+            self._apply_renko(i, close[i])
 
         return self.renko
 
@@ -117,19 +125,19 @@ class Renko:
 
         prices = self.renko["price"]
         directions = self.renko["direction"]
-        brick_size = self.renko["brick_size"]
+        brick_size = self.brick_size
 
         # Limits display to a custom sized set
         if num_bricks:
             prices = prices[-num_bricks:]
             directions = directions[-num_bricks:]
 
-        if signal_indices:
-            for index in signal_indices:
-                plt.axvline(x=index)
-
         # Create `fig` and `ax`
         fig, ax = plt.subplots(1, figsize=(10, 5))
+
+        if signal_indices:
+            for index in signal_indices:
+                ax.axvline(x=index)
 
         # Add title to chart
         fig.suptitle(f"Renko Chart (brick size = {round(brick_size, 2)})", fontsize=20)
