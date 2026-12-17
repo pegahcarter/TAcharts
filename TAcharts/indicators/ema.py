@@ -1,6 +1,10 @@
 #!/usr/bin/env python
 # -*- coding: utf-8; py-indent-offset:4 -*-
-from __future__ import absolute_import, division, print_function, unicode_literals
+from __future__ import absolute_import, annotations, division, print_function, unicode_literals
+
+from typing import Callable
+
+from TAcharts._typing import Array
 
 from TAcharts.wrappers import series_in_series_out
 
@@ -11,24 +15,28 @@ import pandas as pd
 
 
 @series_in_series_out
-def ema(src, n=2):
+def ema(src: Array, n: int = 2) -> Array:
     """ Returns the "exponential moving average" for a list """
 
     if n < 1:
         raise ValueError("`n` must be at least 1")
     if isinstance(src, pd.Series):
-        src = src.to_numpy(dtype=float)
+        src = src.to_numpy(dtype=float)  # type: ignore[assignment]
     else:
-        src = np.asarray(src, dtype=float)
+        src = np.asarray(src, dtype=float)  # type: ignore[assignment]
     if len(src) == 0:
-        return np.empty(0)
+        return np.empty(0)  # type: ignore[return-value]
     # pandas skips NaN when it weights the average, which the recurrence does not;
     # inf and very large values go to pandas too
     if not _in_range(src):
-        return pd.Series(src).ewm(span=n, min_periods=1, adjust=False).mean().to_numpy()
+        return pd.Series(src).ewm(span=n, min_periods=1, adjust=False).mean().to_numpy()  # type: ignore[return-value]
 
     alpha = 2 / (n + 1)
     _ema = _scan(src, alpha, 1 - alpha, src[0])
     _ema[0] = src[0]
 
-    return _ema
+    return _ema  # type: ignore[return-value]
+
+
+# The undecorated ema, for functions that wrap their own result
+ema_values: Callable[..., np.ndarray] = ema.__wrapped__  # type: ignore[attr-defined]

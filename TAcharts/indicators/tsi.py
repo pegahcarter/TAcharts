@@ -1,6 +1,8 @@
 #!/usr/bin/env python
 # -*- coding: utf-8; py-indent-offset:4 -*-
-from __future__ import absolute_import, division, print_function, unicode_literals
+from __future__ import absolute_import, annotations, division, print_function, unicode_literals
+
+from TAcharts._typing import Array
 
 from TAcharts.wrappers import args_to_dtype, series_in_series_out
 
@@ -12,7 +14,7 @@ import pandas as pd
 
 @series_in_series_out
 @args_to_dtype(pd.Series)
-def tsi(src, slow=25, fast=13):
+def tsi(src: Array, slow: int = 25, fast: int = 13) -> Array:
     """ Returns the "true strength indicator", which is used to determine overbought
     and oversold conditions, and warning of trend weakness through divergence. """
 

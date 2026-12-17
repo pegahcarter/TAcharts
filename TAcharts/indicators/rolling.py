@@ -1,6 +1,9 @@
 #!/usr/bin/env python
 # -*- coding: utf-8; py-indent-offset:4 -*-
-from __future__ import absolute_import, division, print_function, unicode_literals
+from __future__ import absolute_import, annotations, division, print_function, unicode_literals
+
+from typing import Literal, Optional
+from TAcharts._typing import Array
 
 from TAcharts.wrappers import pd_series_to_np_array
 
@@ -8,7 +11,12 @@ import numpy as np
 
 
 @pd_series_to_np_array
-def rolling(src, n=2, fn=None, axis=1):
+def rolling(
+    src: Array,
+    n: int = 2,
+    fn: Optional[Literal["sum", "mean", "max", "min"]] = None,
+    axis: int = 1,
+) -> Array:
     """ Returns the rolling sum, mean, max, or min for a list across n periods.
     `axis` is unused and kept for compatibility. """
 

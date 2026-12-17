@@ -1,6 +1,8 @@
 #!/usr/bin/env python
 # -*- coding: utf-8; py-indent-offset:4 -*-
-from __future__ import absolute_import, division, print_function, unicode_literals
+from __future__ import absolute_import, annotations, division, print_function, unicode_literals
+
+from TAcharts._typing import Array
 
 from TAcharts.wrappers import series_in_series_out
 
@@ -10,13 +12,13 @@ import numpy as np
 
 
 @series_in_series_out
-def rsi(src, n=2):
+def rsi(src: Array, n: int = 2) -> Array:
     """ Returns the "relative strength index", which is used to measure the velocity
     and magnitude of directional price movement. """
 
     if n < 1:
         raise ValueError("`n` must be at least 1")
-    src = np.asarray(src, dtype=float)
+    src = np.asarray(src, dtype=float)  # type: ignore[assignment]
 
     deltas = np.diff(src)
     seed = deltas[: n + 1]
@@ -43,4 +45,4 @@ def rsi(src, n=2):
         np.divide(100.0, ratio, out=ratio)
         np.subtract(100.0, ratio, out=_rsi[n:])
 
-    return _rsi
+    return _rsi  # type: ignore[return-value]

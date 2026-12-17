@@ -1,12 +1,16 @@
 #!/usr/bin/env python
 # -*- coding: utf-8; py-indent-offset:4 -*-
-from __future__ import absolute_import, division, print_function, unicode_literals
+from __future__ import absolute_import, annotations, division, print_function, unicode_literals
 
 import itertools
+from typing import List
+
 import numpy as np
 
+from TAcharts._typing import ArrayLike
 
-def fill_values(averages, interval):
+
+def fill_values(averages: ArrayLike, interval: int) -> List[float]:
     """ Fill missing values with evenly spaced samples: `interval` values from each
     average up to the next, then the last average.
 

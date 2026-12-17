@@ -1,6 +1,8 @@
 #!/usr/bin/env python
 # -*- coding: utf-8; py-indent-offset:4 -*-
-from __future__ import absolute_import, division, print_function, unicode_literals
+from __future__ import absolute_import, annotations, division, print_function, unicode_literals
+
+from typing import Any, Dict, Optional
 
 from TAcharts.utils.load_df import load_df
 from TAcharts.utils.draw_candlesticks import draw_candlesticks
@@ -8,17 +10,26 @@ from TAcharts.utils.parse_dates import parse_dates
 
 import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
+import pandas as pd
 
 from .sma import sma
 from .sdev import sdev
 
 
 class Bollinger:
-    def __init__(self, df=None, filename=None, interval=None):
-        self.df = load_df(df, filename, interval)
-        self.bollinger = {}
+    n: int
+    ndev: float
 
-    def _validate_data(self, interval):
+    def __init__(
+        self,
+        df: Optional[pd.DataFrame] = None,
+        filename: Optional[str] = None,
+        interval: Optional[int] = None,
+    ) -> None:
+        self.df = load_df(df, filename, interval)
+        self.bollinger: Dict[str, pd.Series] = {}
+
+    def _validate_data(self, interval: Optional[int]) -> None:
         """ Make sure we have enough data """
 
         if interval and interval > len(self.df):
@@ -26,7 +37,7 @@ class Bollinger:
                 f"Error: make sure the dataset has more than {interval} rows."
             )
 
-    def build(self, n=20, ndev=2):
+    def build(self, n: int = 20, ndev: float = 2) -> Dict[str, pd.Series]:
         """ Create Bollinger data """
 
         self._validate_data(n)
@@ -44,9 +55,10 @@ class Bollinger:
         self.ndev = ndev
         return self.bollinger
 
-    def plot(self):
+    def plot(self) -> None:
         fig, ax = plt.subplots(1, figsize=(20, 10))
 
+        x: Any
         try:
             x = parse_dates(self.df["date"])
         except:

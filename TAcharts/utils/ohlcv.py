@@ -1,6 +1,10 @@
 #!/usr/bin/env python
 # -*- coding: utf-8; py-indent-offset:4 -*-
+from __future__ import annotations
+
 import os
+from typing import Optional, Sequence
+
 import pandas as pd
 
 DOWNLOAD_URL = "https://raw.githubusercontent.com/pegahcarter/TAcharts/master/ohlcv"
@@ -13,7 +17,7 @@ BASEPATH = os.path.join(
 )
 
 
-def load_ohlcv(coin, usecols=None):
+def load_ohlcv(coin: str, usecols: Optional[Sequence[str]] = None) -> pd.DataFrame:
     """ Return the 1-hour OHLCV data for `coin`, downloading it on first use """
 
     path = os.path.join(BASEPATH, f"{coin}.csv")
@@ -24,12 +28,20 @@ def load_ohlcv(coin, usecols=None):
         pd.read_csv(f"{DOWNLOAD_URL}/{coin}.csv").to_csv(tmp_path, index=False)
         os.replace(tmp_path, path)
 
-    return pd.read_csv(path, usecols=usecols)
+    return pd.read_csv(path, usecols=usecols)  # type: ignore[arg-type]
 
 
 class OHLCV:
     """ 1-hour OHLCV data for each coin in COINS, set as an attribute per coin """
 
-    def __init__(self, usecols=None):
+    btc: pd.DataFrame
+    eth: pd.DataFrame
+    ethusd: pd.DataFrame
+    xrp: pd.DataFrame
+    ltc: pd.DataFrame
+    eos: pd.DataFrame
+    ada: pd.DataFrame
+
+    def __init__(self, usecols: Optional[Sequence[str]] = None) -> None:
         for coin in COINS:
             setattr(self, coin, load_ohlcv(coin, usecols=usecols))

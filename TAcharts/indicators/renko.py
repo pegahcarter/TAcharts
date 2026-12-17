@@ -1,6 +1,8 @@
 #!/usr/bin/env python
 # -*- coding: utf-8; py-indent-offset:4 -*-
-from __future__ import absolute_import, division, print_function, unicode_literals
+from __future__ import absolute_import, annotations, division, print_function, unicode_literals
+
+from typing import Dict, List, Optional, Sequence
 
 from TAcharts.utils.load_df import load_df
 
@@ -10,10 +12,19 @@ import matplotlib.pyplot as plt
 import matplotlib.patches as patches
 
 import numpy as np
+import pandas as pd
 
 
 class Renko:
-    def __init__(self, df=None, filename=None, interval=None):
+    brick_size: float
+    renko: Dict[str, list]
+
+    def __init__(
+        self,
+        df: Optional[pd.DataFrame] = None,
+        filename: Optional[str] = None,
+        interval: Optional[int] = None,
+    ) -> None:
         df = load_df(df, filename, interval)
 
         # Shift date once to account for close
@@ -21,13 +32,20 @@ class Renko:
 
         self.df = df
 
-    def set_brick_size(self, brick_size=None, auto=True, atr_interval=14):
+    def set_brick_size(
+        self,
+        brick_size: Optional[float] = None,
+        auto: bool = True,
+        atr_interval: int = 14,
+    ) -> float:
         """ Setting brick size """
 
         self.brick_size = self._optimize_brick_size(auto, brick_size, atr_interval)
         return self.brick_size
 
-    def _optimize_brick_size(self, auto, brick_size, atr_interval):
+    def _optimize_brick_size(
+        self, auto: bool, brick_size: Optional[float], atr_interval: int
+    ) -> float:
         """ Helper function to get optimal brick size based on ATR """
 
         if auto and not brick_size:
@@ -39,9 +57,11 @@ class Renko:
             )
             # Skip the n - 1 warm-up values, which sma() leaves as 0
             brick_size = np.median(np.asarray(average_true_range)[atr_interval - 1 :])
+        if brick_size is None:
+            raise ValueError("Enter a brick_size or set auto=True.")
         return brick_size
 
-    def _apply_renko(self, i, price):
+    def _apply_renko(self, i: int, price: float) -> None:
         """ Determine if there are any new bricks to paint with current price """
 
         num_bricks = 0
@@ -67,7 +87,7 @@ class Renko:
 
         return
 
-    def _update_renko(self, i, direction, brick_multiplier=1):
+    def _update_renko(self, i: int, direction: float, brick_multiplier: int = 1) -> None:
         """ Append price and new block to renko dict """
 
         renko_price = self.renko["price"][-1] + (
@@ -79,7 +99,7 @@ class Renko:
         self.renko["date"].append(self.df["date"].iat[i])
         return
 
-    def build(self):
+    def build(self) -> Dict[str, list]:
         """ Create Renko data """
 
         units = self.df["close"].iat[0] // self.brick_size
@@ -100,7 +120,11 @@ class Renko:
 
         return self.renko
 
-    def plot(self, num_bricks=None, signal_indices=None):
+    def plot(
+        self,
+        num_bricks: Optional[int] = None,
+        signal_indices: Optional[Sequence[int]] = None,
+    ) -> None:
 
         prices = self.renko["price"]
         directions = self.renko["direction"]

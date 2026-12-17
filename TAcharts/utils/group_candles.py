@@ -1,13 +1,13 @@
 #!/usr/bin/env python
 # -*- coding: utf-8; py-indent-offset:4 -*-
-from __future__ import absolute_import, division, print_function, unicode_literals
+from __future__ import absolute_import, annotations, division, print_function, unicode_literals
 
 from TAcharts.wrappers import args_to_dtype
 
 import pandas as pd
 
 
-def group_candles(df, n=4):
+def group_candles(df: pd.DataFrame, n: int = 4) -> pd.DataFrame:
     """ Combine candles so instead of needing one dataset for each time interval,
         you can form time intervals using more precise data.
 

@@ -1,6 +1,8 @@
 #!/usr/bin/env python
 # -*- coding: utf-8; py-indent-offset:4 -*-
-from __future__ import absolute_import, division, print_function, unicode_literals
+from __future__ import absolute_import, annotations, division, print_function, unicode_literals
+
+from typing import Any, Dict, Optional
 
 from TAcharts.utils.load_df import load_df
 from TAcharts.utils.draw_candlesticks import draw_candlesticks
@@ -16,13 +18,18 @@ import pandas as pd
 
 
 class Ichimoku:
-    def __init__(self, df=None, filename=None, interval=None):
+    def __init__(
+        self,
+        df: Optional[pd.DataFrame] = None,
+        filename: Optional[str] = None,
+        interval: Optional[int] = None,
+    ) -> None:
         self.df = load_df(df, filename, interval)
-        self.ichimoku = {}
+        self.ichimoku: Dict[str, pd.Series] = {}
 
         self._validate_data(interval)
 
-    def _validate_data(self, interval):
+    def _validate_data(self, interval: Optional[int]) -> None:
         """ Make sure we have enough data to form the cloud """
 
         if interval and interval > len(self.df):
@@ -30,7 +37,7 @@ class Ichimoku:
                 f"Error: make sure the dataset has more than {interval} rows."
             )
 
-    def _extend_window(self, displacement):
+    def _extend_window(self, displacement: int) -> None:
         """ Append `displacement` rows of future dates so the senkou spans can be
         shifted past the last candle """
 
@@ -45,14 +52,14 @@ class Ichimoku:
         )
         return
 
-    def _build_lines(self, **kwargs):
+    def _build_lines(self, **kwargs: int) -> None:
         for key, val in kwargs.items():
             high = rolling(self.df["high"], fn="max", n=val)
             low = rolling(self.df["low"], fn="min", n=val)
             self.ichimoku[key] = (high + low) / 2
         return
 
-    def _build_spans(self, senkou_b_interval, displacement):
+    def _build_spans(self, senkou_b_interval: int, displacement: int) -> None:
         # Lines were built on the real candles; future rows have no value
         for key in ["tenkan", "kijun", "senkou_b"]:
             self.ichimoku[key] = self.ichimoku[key].reindex(self.df.index)
@@ -70,7 +77,13 @@ class Ichimoku:
         self.df = self.df.iloc[start:]
         return
 
-    def build(self, tenkan_interval, kijun_interval, senkou_b_interval, displacement):
+    def build(
+        self,
+        tenkan_interval: int,
+        kijun_interval: int,
+        senkou_b_interval: int,
+        displacement: int,
+    ) -> Dict[str, pd.Series]:
         """ Create Ichimoku data """
 
         self._validate_data(senkou_b_interval)
@@ -93,10 +106,10 @@ class Ichimoku:
 
         return self.ichimoku
 
-    def plot(self):
+    def plot(self) -> None:
         fig, ax = plt.subplots(figsize=(30, 10))
 
-        x = self.df["date"]
+        x: Any = self.df["date"]
         try:
             x = parse_dates(x)
         except:

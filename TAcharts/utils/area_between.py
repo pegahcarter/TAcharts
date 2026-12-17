@@ -1,14 +1,15 @@
 #!/usr/bin/env python
 # -*- coding: utf-8; py-indent-offset:4 -*-
-from __future__ import absolute_import, division, print_function, unicode_literals
+from __future__ import absolute_import, annotations, division, print_function, unicode_literals
 
+from TAcharts._typing import ArrayLike
 from TAcharts.wrappers import pd_series_to_np_array
 
 import numpy as np
 
 
 @pd_series_to_np_array
-def area_between(line1, line2):
+def area_between(line1: ArrayLike, line2: ArrayLike) -> float:
     """ Return the unsigned area between line1 and line2, with the points one unit
     apart and joined by straight lines """
 
