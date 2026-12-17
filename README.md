@@ -2,13 +2,49 @@
 ### By: Carter Carlson
 ##### Contributors: [@juanfrcaliz](https://github.com/juanfrcaliz), [@rnarciso](https://github.com/rnarciso), [@t3ch9](https://github.com/t3ch9)
 
-
+[![tests](https://github.com/pegahcarter/TAcharts/actions/workflows/tests.yml/badge.svg)](https://github.com/pegahcarter/TAcharts/actions/workflows/tests.yml)
+[![PyPI](https://img.shields.io/pypi/v/TAcharts)](https://pypi.org/project/TAcharts/)
+[![Python versions](https://img.shields.io/pypi/pyversions/TAcharts)](https://pypi.org/project/TAcharts/)
+[![License: MIT](https://img.shields.io/github/license/pegahcarter/TAcharts)](https://github.com/pegahcarter/TAcharts/blob/master/LICENSE)
 
 This repository provides technical tools to analyze OHLCV data, along with several
 TA chart functionalities.  Most indicator functions are written in numpy; `sdev` calls
 pandas.  [Benchmarks](#benchmarks) compares `sma`, `rolling`, `ema`, `sdev`, `atr`, `roc`,
 `rsi` and `macd` with their pandas equivalents: all but `sdev` are faster, both on the
 bundled data and at 1,000,000 rows.
+
+### Install
+```bash
+pip install TAcharts
+```
+TAcharts needs Python 3.9 or later and installs pandas, numpy and matplotlib with it.
+
+### Quick start
+```python
+from TAcharts.utils.ohlcv import OHLCV
+from TAcharts.indicators import sma, rsi, macd
+
+df = OHLCV().btc  # 1-hour BTC candles, downloaded on first use
+
+df["sma20"] = sma(df["close"], n=20)
+df["rsi14"] = rsi(df["close"], n=14)
+df["macd"] = macd(df["close"])
+
+df[["date", "close", "sma20", "rsi14", "macd"]].tail(3)
+```
+
+|      | date                | close   | sma20   | rsi14 | macd  |
+|------|---------------------|--------:|--------:|------:|------:|
+| 7937 | 2019:11:28 21:00:00 | 7488.05 | 7504.84 | 51.49 | 10.00 |
+| 7938 | 2019:11:28 22:00:00 | 7472.41 | 7502.91 | 49.86 |  8.19 |
+| 7939 | 2019:11:28 23:00:00 | 7461.79 | 7500.57 | 48.73 |  5.96 |
+
+Most indicators take a `pd.Series` or an array (`cmf` takes the DataFrame). Some
+return a `pd.Series` on the same index and others a numpy array, so assign the result
+to a column of a default-indexed DataFrame, as above, or wrap it in `np.asarray`.
+`Bollinger`, `Ichimoku` and `Renko` also draw charts: see [How it works](#how-it-works).
+
+---
 
 ### Methods
 #### Indicators With Chart Functionality
