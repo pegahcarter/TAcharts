@@ -147,7 +147,7 @@ that many candles into one.
   and want a value at every 15-min mark, and not every 1-hour mark.
 * `group_candles(df, n=4)`: combine candles so instead of needing a different
   dataset for each time interval, you can form time intervals using more precise
-  data.
+  data.  Trailing candles that do not fill a group are dropped.
   * Example: you have 15-min candlestick data but want to test a strategy based
   on 1-hour candlestick data (`n=4`).
 * `intersection(a0, a1, b0, b1)`: find the intersection coordinates between vector

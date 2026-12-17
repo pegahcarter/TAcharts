@@ -13,6 +13,8 @@ def group_candles(df, n=4):
 
     Example: You have 15-min candlestick data but want to test a strategy based
         on 1-hour candlestick data  (n=4).
+
+    Each group is n consecutive candles. Trailing candles that do not fill a group are dropped.
     """
 
     columns = ["date", "open", "high", "low", "close", "volume"]
@@ -20,14 +22,14 @@ def group_candles(df, n=4):
     try:
         candles = df[columns].values
         results = []
-        for i in range(0, len(df) - n, n):
+        for i in range(0, len(df) - n + 1, n):
             results.append(
                 [
                     candles[i, 0],  # date
                     candles[i, 1],  # open
                     candles[i : i + n, 2].max(),  # high
                     candles[i : i + n, 3].min(),  # low
-                    candles[i + n, 4],  # close
+                    candles[i + n - 1, 4],  # close
                     candles[i : i + n, 5].sum(),  # volume
                 ]
             )

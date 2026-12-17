@@ -44,13 +44,31 @@ def test_missing_column_raises_key_error():
         group_candles(candles().drop(columns="volume"), n=4)
 
 
-@pytest.mark.xfail(strict=True, reason="#43: close is read from the first candle of the next group")
 def test_close_is_the_last_close_in_the_window():
     got = group_candles(candles(8), n=4)
 
     assert got["close"].tolist() == [14.0, 18.0]
 
 
-@pytest.mark.xfail(strict=True, reason="#43: the final full group is dropped")
 def test_every_full_group_is_returned():
     assert len(group_candles(candles(8), n=4)) == 2
+
+
+def test_candles_that_do_not_fill_a_group_are_dropped():
+    got = group_candles(candles(10), n=4)
+
+    assert got["date"].tolist() == ["2019:01:01 00:00:00", "2019:01:01 04:00:00"]
+    assert got["close"].tolist() == [14.0, 18.0]
+
+
+def test_fewer_candles_than_a_group_gives_no_rows():
+    assert group_candles(candles(3), n=4).empty
+
+
+def test_n_of_one_returns_every_candle():
+    df = candles(5)
+
+    got = group_candles(df, n=1)
+
+    assert got["close"].tolist() == df["close"].tolist()
+    assert got["volume"].tolist() == df["volume"].tolist()

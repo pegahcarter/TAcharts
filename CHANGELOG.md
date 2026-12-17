@@ -18,6 +18,10 @@ Changes since 0.0.29, the last release on PyPI.
 
 ### Fixed
 
+* `group_candles` takes `close` from the last candle of each group and keeps the final
+  full group. It read the first candle of the next group and dropped the last group, so
+  charts built with `interval` had the wrong close
+  ([#43](https://github.com/pegahcarter/TAcharts/issues/43)).
 * `roc` divides the n-period change, not the n-th order difference.
 * `rolling` keeps the first full window of a rolling sum, and `rolling` and `rsi`
   return floats for integer input.
@@ -39,13 +43,8 @@ Changes since 0.0.29, the last release on PyPI.
 * Relicensed under MIT. The repository held the GPLv3 text while the package metadata
   and PyPI declared MIT. The license is an SPDX expression, and the package metadata
   moved from `setup.py` to `pyproject.toml`, which requires setuptools 77 or later.
+* The `ref` directory of third-party reference code is removed.
 * The package is marked Production/Stable. The author is Carter Carlson, and the URL
   and README images point at `pegahcarter/TAcharts`.
 * Dependency floors are set to versions with Python 3.9 wheels, and CI runs the tests on
   Python 3.9 to 3.15 and builds the package.
-
-### Known issues
-
-* `group_candles` reads `close` from the first candle of the next group and drops the
-  final full group
-  ([#43](https://github.com/pegahcarter/TAcharts/issues/43)).
