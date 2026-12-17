@@ -314,3 +314,12 @@ A second run matched these within 15% on every row except the ones below.  At
 pip install -r requirements.txt
 pytest
 ```
+
+`pytest` also runs the examples in the docstrings. To type-check, run
+`pip install -e ".[typing]"` and then `mypy`.
+
+---
+
+### Contributing
+See [CONTRIBUTING.md](CONTRIBUTING.md) for how to set up, what a new indicator needs and
+how to write commits and pull requests.
