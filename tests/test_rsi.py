@@ -51,7 +51,8 @@ def test_matches_loop(btc, n):
 
     got = rsi(close, n=n)
 
-    assert isinstance(got, np.ndarray)
+    assert isinstance(got, pd.Series)
+    assert got.index.equals(close.index)
     assert_same(got, loop_rsi(close, n))
 
 

@@ -64,3 +64,39 @@ def pd_series_to_np_array(fn):
         return result
 
     return wrapper
+
+
+def series_in_series_out(fn):
+    """ Return the result as a pandas.Series on the index of the first argument when
+    that is a pandas.Series or DataFrame and the result has one value per row, and as
+    a numpy.array when it is not.  Arguments are passed to `fn` unchanged, so NaN is
+    not filled as `pd_series_to_np_array` does. """
+
+    @functools.wraps(fn)
+    def wrapper(*args, **kwargs):
+        first = args[0] if args else None
+        index = first.index if isinstance(first, (pd.Series, pd.DataFrame)) else None
+        result = fn(*args, **kwargs)
+
+        if isinstance(result, pd.Series):
+            if result.index is index:
+                return result
+            result = result.to_numpy()
+        if index is None or np.ndim(result) != 1 or len(result) != len(index):
+            return result
+
+        # Copy a result that is (a view of) an input, which would share the caller's
+        # memory, and one that is read-only, which the Series would not let them edit
+        copy = isinstance(result, np.ndarray) and (
+            not result.flags.writeable
+            or any(
+                isinstance(x, (pd.Series, np.ndarray))
+                and np.may_share_memory(
+                    result, x.to_numpy() if isinstance(x, pd.Series) else x
+                )
+                for x in args
+            )
+        )
+        return pd.Series(data=result, index=index, copy=copy)
+
+    return wrapper

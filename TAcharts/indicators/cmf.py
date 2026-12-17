@@ -2,13 +2,14 @@
 # -*- coding: utf-8; py-indent-offset:4 -*-
 from __future__ import absolute_import, division, print_function, unicode_literals
 
-from TAcharts.wrappers import args_to_dtype
+from TAcharts.wrappers import args_to_dtype, series_in_series_out
 
 from .rolling import rolling
 
 import pandas as pd
 
 
+@series_in_series_out
 @args_to_dtype(pd.DataFrame)
 def cmf(df, n=2):
     """ Returns the Chaikin Money Flow of a OHLCV dataframe"""
