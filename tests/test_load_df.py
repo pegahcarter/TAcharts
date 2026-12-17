@@ -40,3 +40,5 @@ def test_interval_groups_candles(chart, btc):
 
     assert df["high"].iat[0] == btc["high"].iloc[:4].max()
     assert df["volume"].iat[0] == btc["volume"].iloc[:4].sum()
+    assert df["close"].iat[0] == btc["close"].iat[3]
+    assert len(df) == len(btc) // 4

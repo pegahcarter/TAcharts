@@ -1,2 +1,2 @@
-# Runtime and test dependencies are declared once, in setup.py.
+# Runtime and test dependencies are declared once, in pyproject.toml.
 -e .[test]
