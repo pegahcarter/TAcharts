@@ -21,12 +21,6 @@ from .sma import *
 from .td_sequential import *
 from .tsi import *
 
-import os
-import requests
-from datetime import datetime, timedelta
 import pandas as pd
-import numpy as np
-
-import matplotlib.dates as mdates
 
 pd.plotting.register_matplotlib_converters()
