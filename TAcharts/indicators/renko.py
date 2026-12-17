@@ -2,8 +2,7 @@
 # -*- coding: utf-8; py-indent-offset:4 -*-
 from __future__ import absolute_import, division, print_function, unicode_literals
 
-from TAcharts.utils.demo_df import demo_df
-from TAcharts.utils.group_candles import group_candles
+from TAcharts.utils.load_df import load_df
 
 from .atr import atr
 
@@ -11,28 +10,11 @@ import matplotlib.pyplot as plt
 import matplotlib.patches as patches
 
 import numpy as np
-import pandas as pd
-import os
 
 
 class Renko:
     def __init__(self, df=None, filename=None, interval=None):
-        if filename:
-            filename_abs_path = f"{os.getcwd()}/{filename}"
-            try:
-                df = pd.read_csv(filename_abs_path)
-            except:
-                raise FileNotFoundError(f"{filename_abs_path}\n\nDoes not exist.")
-        elif df is None:
-            df = demo_df()
-
-        # Work on a copy with lowercase headers so the caller's df is untouched
-        df = df.copy()
-        df.columns = [col.lower() for col in df]
-
-        # Group candles if necessary
-        if interval:
-            df = group_candles(df, interval)
+        df = load_df(df, filename, interval)
 
         # Shift date once to account for close
         df["date"] = df["date"].shift(1)
@@ -55,8 +37,8 @@ class Renko:
             average_true_range = atr(
                 self.df["high"], self.df["low"], self.df["close"], n=atr_interval
             )
-            # Skip the warm-up values, which sma() leaves as 0
-            brick_size = np.median(np.asarray(average_true_range)[atr_interval:])
+            # Skip the n - 1 warm-up values, which sma() leaves as 0
+            brick_size = np.median(np.asarray(average_true_range)[atr_interval - 1 :])
         return brick_size
 
     def _apply_renko(self, i, price):

@@ -11,9 +11,13 @@ equivalents and which are slower.
 
 ### Methods
 #### Indicators With Chart Functionality
-* `Bollinger(df=None, filename=None, interval=None, n=20, ndev=2)`: Bollinger Bands
+* `Bollinger(df=None, filename=None, interval=None)`: Bollinger Bands
 * `Ichimoku(df=None, filename=None, interval=None)`: Ichimoku Cloud
 * `Renko(df=None, filename=None, interval=None)`: Renko Chart
+
+Each takes a DataFrame `df` or a CSV `filename` relative to the working directory.
+With neither, it loads the 1-hour BTC data that `OHLCV` provides. `interval` groups
+that many candles into one.
 
 
 #### Indicators Without Chart Functionality
@@ -36,8 +40,8 @@ equivalents and which are slower.
 * `area_between(line1, line2)`: find the area between line1 and line2
 * `crossover(x1, x2)`: find all instances of intersections between two lines
 * `draw_candlesticks(ax, df)`: add candlestick visuals to a matplotlib chart
-* `fill_values(averages, interval, target_len)`: Fill missing values with evenly
-  spaced samples.
+* `fill_values(averages, interval)`: Fill missing values with evenly spaced samples,
+  `interval` per gap between averages.
   * Example: You're using 15-min candlestick data to find the 1-hour moving average
   and want a value at every 15-min mark, and not every 1-hour mark.
 * `group_candles(df, interval=4)`: combine candles so instead of needing a different

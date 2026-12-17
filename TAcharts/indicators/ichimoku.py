@@ -2,7 +2,7 @@
 # -*- coding: utf-8; py-indent-offset:4 -*-
 from __future__ import absolute_import, division, print_function, unicode_literals
 
-from TAcharts.utils.group_candles import group_candles
+from TAcharts.utils.load_df import load_df
 from TAcharts.utils.draw_candlesticks import draw_candlesticks
 from TAcharts.utils.parse_dates import parse_dates
 
@@ -13,26 +13,11 @@ import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 
 import pandas as pd
-import os
 
 
 class Ichimoku:
     def __init__(self, df=None, filename=None, interval=None):
-
-        if filename:
-            filename_abs_path = f"{os.getcwd()}/{filename}"
-            try:
-                df = pd.read_csv(filename_abs_path)
-            except:
-                raise FileNotFoundError(f"{filename_abs_path}\n\nDoes not exist.")
-
-        # Now that we have our df, make all headers lowercase
-        df.columns = [col.lower() for col in df]
-
-        if interval:
-            df = group_candles(df, interval)
-
-        self.df = df
+        self.df = load_df(df, filename, interval)
         self.ichimoku = {}
 
         self._validate_data(interval)

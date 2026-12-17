@@ -9,14 +9,19 @@ import numpy as np
 
 @pd_series_to_np_array
 def area_between(line1, line2):
-    """ Return the area between line1 and line2 """
+    """ Return the unsigned area between line1 and line2, with the points one unit
+    apart and joined by straight lines """
 
-    diff = line1 - line2
-    x1 = diff[:-1]
-    x2 = diff[1:]
+    diff = np.asarray(line1, dtype=float) - np.asarray(line2, dtype=float)
+    d1 = np.abs(diff[:-1])
+    d2 = np.abs(diff[1:])
 
-    triangle_area = sum(abs(x2 - x1) * 0.5)
-    square_area = sum(np.min(zip(x1, x2), axis=1))
-    _area_between = triangle_area + square_area
+    # A segment where the lines cross is two triangles meeting at the crossing,
+    # with bases d1 and d2 and widths d1 / (d1 + d2) and d2 / (d1 + d2)
+    crosses = diff[:-1] * diff[1:] < 0
+    crossing_area = np.divide(
+        d1 ** 2 + d2 ** 2, 2 * (d1 + d2), out=np.zeros_like(d1), where=crosses
+    )
+    _area_between = np.where(crosses, crossing_area, (d1 + d2) / 2).sum()
 
     return _area_between
