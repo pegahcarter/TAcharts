@@ -53,7 +53,7 @@ setuptools.setup(
     packages=setuptools.find_packages(),
 
     install_requires=[
-        'pandas>=0.21.0',
+        'pandas>=0.24.0',
         'numpy>=1.0.0',
         'matplotlib>=2.0.0'
     ],
