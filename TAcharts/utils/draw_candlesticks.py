@@ -15,7 +15,20 @@ from matplotlib.dates import date2num
 from .parse_dates import parse_dates
 
 def draw_candlesticks(ax: Axes, df: pd.DataFrame) -> Tuple[List[Line2D], List[Rectangle]]:
-    """ Add candlestick visuals to a matplotlib graph """
+    """Draw candlesticks on a matplotlib axes.
+
+    Each candle is a wick from low to high and a body from open to close, green when
+    the close is at or above the open and red otherwise. Rows with a missing value
+    are skipped, and ``df`` is not modified.
+
+    Args:
+        ax: The axes to draw on.
+        df: Candles with ``date``, ``open``, ``high``, ``low`` and ``close`` columns.
+            Dates are read by ``parse_dates``.
+
+    Returns:
+        The wicks and the bodies that were added, one of each per candle.
+    """
 
     df = df[["date", "open", "high", "low", "close"]].dropna()
     df['date'] = parse_dates(df['date'])

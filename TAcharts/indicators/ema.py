@@ -16,7 +16,29 @@ import pandas as pd
 
 @series_in_series_out
 def ema(src: Array, n: int = 2) -> Array:
-    """ Returns the "exponential moving average" for a list """
+    """Exponential moving average with ``alpha = 2 / (n + 1)``.
+
+    The first value equals the first price, and each later value is
+    ``alpha * price + (1 - alpha) * previous value``.
+
+    Args:
+        src: Prices, as a Series or an array.
+        n: Number of periods, at least 1.
+
+    Returns:
+        The EMA, a Series on the index of ``src`` for Series input. A ``NaN`` in
+        ``src`` is skipped when the average is weighted, as pandas' ``ewm`` does.
+
+    Raises:
+        ValueError: ``n`` is less than 1.
+
+    Example:
+        >>> import pandas as pd
+        >>> from TAcharts.indicators import ema
+        >>> s = pd.Series([1.0, 2.0, 4.0, 3.0, 5.0, 8.0])
+        >>> ema(s, n=3).round(4).tolist()
+        [1.0, 1.5, 2.75, 2.875, 3.9375, 5.9688]
+    """
 
     if n < 1:
         raise ValueError("`n` must be at least 1")

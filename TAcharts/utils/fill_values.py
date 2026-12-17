@@ -11,8 +11,20 @@ from TAcharts._typing import ArrayLike
 
 
 def fill_values(averages: ArrayLike, interval: int) -> List[float]:
-    """ Fill missing values with evenly spaced samples: `interval` values from each
+    """Fill missing values with evenly spaced samples: ``interval`` values from each
     average up to the next, then the last average.
+
+    Args:
+        averages: Values spaced ``interval`` rows apart in the finer data.
+        interval: Rows of finer data per average.
+
+    Returns:
+        ``interval * (len(averages) - 1) + 1`` values.
+
+    Example:
+        >>> from TAcharts.utils import fill_values
+        >>> [float(x) for x in fill_values([1.0, 3.0, 2.0], 2)]
+        [1.0, 2.0, 3.0, 2.5, 2.0]
 
     Example: You're using 15-min candlestick data but want to include a 1-hour moving
         average with a value at every 15-min mark, and not just every 1-hour mark.

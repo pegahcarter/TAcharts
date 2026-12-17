@@ -8,13 +8,31 @@ import pandas as pd
 
 
 def group_candles(df: pd.DataFrame, n: int = 4) -> pd.DataFrame:
-    """ Combine candles so instead of needing one dataset for each time interval,
-        you can form time intervals using more precise data.
+    """Combine every ``n`` candles into one, so one dataset serves several time frames.
 
-    Example: You have 15-min candlestick data but want to test a strategy based
-        on 1-hour candlestick data  (n=4).
+    For example, 15-minute candles give 1-hour candles with ``n=4``. Each group is
+    ``n`` consecutive candles, and trailing candles that do not fill a group are dropped.
 
-    Each group is n consecutive candles. Trailing candles that do not fill a group are dropped.
+    Args:
+        df: Candles with ``date``, ``open``, ``high``, ``low``, ``close`` and
+            ``volume`` columns.
+        n: Candles per group.
+
+    Returns:
+        A DataFrame with one row per group: the first candle's date and open, the
+        highest high, the lowest low, the last candle's close and the summed volume.
+
+    Raises:
+        KeyError: ``df`` lacks one of the six columns.
+
+    Example:
+        >>> import pandas as pd
+        >>> from TAcharts.utils import group_candles
+        >>> df = pd.DataFrame({
+        ...     "date": ["a", "b", "c", "d"], "open": [1, 2, 3, 4], "high": [2, 3, 4, 5],
+        ...     "low": [0, 1, 2, 3], "close": [2, 3, 4, 5], "volume": [1, 1, 1, 1]})
+        >>> group_candles(df, n=2)["close"].tolist()
+        [3, 5]
     """
 
     columns = ["date", "open", "high", "low", "close", "volume"]

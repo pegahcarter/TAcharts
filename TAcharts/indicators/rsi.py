@@ -13,8 +13,30 @@ import numpy as np
 
 @series_in_series_out
 def rsi(src: Array, n: int = 2) -> Array:
-    """ Returns the "relative strength index", which is used to measure the velocity
-    and magnitude of directional price movement. """
+    """Relative strength index with Wilder smoothing, from 0 to 100.
+
+    The average gain and average loss start as the sums of the gains and of the
+    losses over the first ``n + 1`` price changes, each divided by ``n``, and are then
+    smoothed with ``alpha = 1 / n``.
+
+    Args:
+        src: Prices, as a Series or an array.
+        n: Number of periods, at least 1.
+
+    Returns:
+        The RSI, a Series on the index of ``src`` for Series input. The first ``n``
+        values all equal the RSI of the seed window.
+
+    Raises:
+        ValueError: ``n`` is less than 1.
+
+    Example:
+        >>> import pandas as pd
+        >>> from TAcharts.indicators import rsi
+        >>> s = pd.Series([1.0, 2.0, 4.0, 3.0, 5.0, 8.0])
+        >>> rsi(s, n=2).round(2).tolist()
+        [75.0, 75.0, 87.5, 58.33, 82.14, 93.42]
+    """
 
     if n < 1:
         raise ValueError("`n` must be at least 1")

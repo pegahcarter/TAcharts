@@ -17,6 +17,26 @@ from .sdev import sdev
 
 
 class Bollinger:
+    """Bollinger Bands: a moving average with bands a number of standard deviations
+    above and below it.
+
+    Create it, call ``build`` and then ``plot``.
+
+    Args:
+        df: Candles with ``date``, ``open``, ``high``, ``low``, ``close`` and ``volume``
+            columns, in any letter case. It is copied and not modified.
+        filename: A CSV of candles, relative to the working directory. It takes
+            priority over ``df``.
+        interval: If given, candles are grouped in sets of this many. With no ``df``
+            and no ``filename``, the bundled 1-hour BTC data is used.
+
+    Example:
+        >>> from TAcharts.indicators import Bollinger
+        >>> b = Bollinger()  # doctest: +SKIP
+        >>> b.build(n=20, ndev=2)  # doctest: +SKIP
+        >>> b.plot()  # doctest: +SKIP
+    """
+
     n: int
     ndev: float
 
@@ -38,7 +58,21 @@ class Bollinger:
             )
 
     def build(self, n: int = 20, ndev: float = 2) -> Dict[str, pd.Series]:
-        """ Create Bollinger data """
+        """Calculate the bands of the closing price.
+
+        Args:
+            n: Candles in the moving average and the standard deviation.
+            ndev: Standard deviations between the average and each band.
+
+        Returns:
+            A dict of Series on the index of ``df``: ``sma`` (the simple moving
+            average), ``h_band`` (average plus ``ndev`` standard deviations) and
+            ``l_band`` (average minus). The first ``n - 1`` values of ``sma`` are 0
+            and of the bands are ``NaN``. The dict is also kept as ``bollinger``.
+
+        Raises:
+            AssertionError: ``df`` has fewer than ``n`` rows.
+        """
 
         self._validate_data(n)
 
@@ -56,6 +90,10 @@ class Bollinger:
         return self.bollinger
 
     def plot(self) -> None:
+        """Show a candlestick chart with the average and both bands.
+
+        Call ``build`` first.
+        """
         fig, ax = plt.subplots(1, figsize=(20, 10))
 
         x: Any

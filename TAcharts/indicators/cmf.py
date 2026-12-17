@@ -12,7 +12,32 @@ import pandas as pd
 @series_in_series_out
 @args_to_dtype(pd.DataFrame)
 def cmf(df: pd.DataFrame, n: int = 2) -> pd.Series:
-    """ Returns the Chaikin Money Flow of a OHLCV dataframe"""
+    """Chaikin Money Flow: money flow volume over ``n`` candles as a share of volume.
+
+    Each candle's money flow volume is ``(2 * close - high - low) / (high - low +
+    1e-9) * volume``, where the constant keeps a candle with no range from dividing by
+    zero. The result is its sum over ``n`` candles divided by the sum of volume over
+    the same candles.
+
+    Args:
+        df: OHLCV candles with ``high``, ``low``, ``close`` and ``volume`` columns.
+        n: Number of candles summed.
+
+    Returns:
+        A Series on the index of ``df``. The first ``n - 1`` values are 0.
+
+    Raises:
+        LookupError: ``df`` lacks one of the four columns.
+
+    Example:
+        >>> import pandas as pd
+        >>> from TAcharts.indicators import cmf
+        >>> df = pd.DataFrame({
+        ...     "high": [2.0, 3.0, 5.0, 4.0], "low": [0.0, 1.0, 3.0, 2.0],
+        ...     "close": [1.8, 2.2, 4.8, 2.0], "volume": [1.0, 2.0, 3.0, 4.0]})
+        >>> cmf(df, n=2).round(4).tolist()
+        [0.0, 0.4, 0.56, -0.2286]
+    """
 
     # Ensure we have all columns
     for col in ["high", "low", "close", "volume"]:

@@ -17,8 +17,30 @@ def rolling(
     fn: Optional[Literal["sum", "mean", "max", "min"]] = None,
     axis: int = 1,
 ) -> Array:
-    """ Returns the rolling sum, mean, max, or min for a list across n periods.
-    `axis` is unused and kept for compatibility. """
+    """Rolling sum, mean, max or min over windows of ``n`` periods.
+
+    Args:
+        src: Values, as a Series or an array.
+        n: Window length, at least 1.
+        fn: ``"sum"``, ``"mean"``, ``"max"`` or ``"min"``.
+        axis: Unused, kept for compatibility.
+
+    Returns:
+        The rolling values, a Series on the index of ``src`` for Series input. The
+        first ``n - 1`` values, which have no full window, are 0. ``NaN`` in a Series
+        is read as 0.
+
+    Raises:
+        ValueError: ``src`` is empty, ``n`` is less than 1, or ``fn`` is not one of
+            the four names.
+
+    Example:
+        >>> import pandas as pd
+        >>> from TAcharts.indicators import rolling
+        >>> s = pd.Series([1.0, 2.0, 4.0, 3.0, 5.0, 8.0])
+        >>> rolling(s, n=3, fn="max").tolist()
+        [0.0, 0.0, 4.0, 4.0, 5.0, 8.0]
+    """
 
     if len(src) == 0:
         raise ValueError("`src` is length 0")

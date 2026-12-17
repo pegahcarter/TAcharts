@@ -16,9 +16,21 @@ def load_df(
     filename: Optional[str] = None,
     interval: Optional[int] = None,
 ) -> pd.DataFrame:
-    """ Return the OHLCV data for a chart class: the CSV at `filename` (relative to
-    the working directory), else a copy of `df`, else the bundled BTC data, with
-    lowercase headers and candles grouped by `interval` """
+    """Return the OHLCV data for a chart class, with lowercase column names.
+
+    The data is the CSV at ``filename`` if given, else a copy of ``df``, else the
+    bundled BTC data. ``df`` is never modified.
+
+    Args:
+        df: Candles to use.
+        filename: A CSV path relative to the working directory. It takes priority
+            over ``df``.
+        interval: If given, candles are grouped in sets of this many by
+            ``group_candles``.
+
+    Returns:
+        The candles as a DataFrame.
+    """
 
     if filename:
         df = pd.read_csv(os.path.join(os.getcwd(), filename))
