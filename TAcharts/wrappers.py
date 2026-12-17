@@ -9,12 +9,14 @@ import numpy as np
 
 
 def args_to_dtype(dtype):
-    """ Convert arguments in a function to a specific data type, depending on what
-        actions will be done with the arguments """
+    """ Convert the first positional argument (the data) to `dtype`.  Later
+    positional arguments, such as window lengths, are passed through unchanged. """
 
     def format_args(fn):
+        @functools.wraps(fn)
         def wrapper(*args, **kwargs):
-            args = [dtype(x) if type(x) != dtype else x for x in args]
+            if args and type(args[0]) != dtype:
+                args = (dtype(args[0]),) + args[1:]
             return fn(*args, **kwargs)
 
         return wrapper
