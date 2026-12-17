@@ -11,7 +11,7 @@ import numpy as np
 def roc(src, n=2):
     """ Returns the rate of change in price over n periods """
 
-    _roc = np.zeros_like(src)
-    _roc[n:] = (np.diff(src, n)) / src[:-n]
+    _roc = np.zeros_like(src, dtype=float)
+    _roc[n:] = (src[n:] - src[:-n]) / src[:-n]
 
     return _roc

@@ -118,7 +118,8 @@ r.plot()
 ---
 
 #### wrappers
-* `@args_to_dtype(dtype)`: Convert all function arguments to a specific data type
+* `@args_to_dtype(dtype)`: Convert the first positional argument (the data) to a specific
+  data type.  Later positional arguments, such as window lengths, are left as they are.
 
   ```python
   from TAcharts.wrappers import args_to_dtype
