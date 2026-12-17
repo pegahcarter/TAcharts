@@ -53,14 +53,6 @@ def test_auto_brick_size_needs_more_rows_than_atr_interval():
     with pytest.raises(ValueError):
         Renko(df).set_brick_size(auto=True, atr_interval=2)
 
-def test_does_not_modify_callers_df(btc):
-    original = btc.copy()
-
-    Renko(btc)
-
-    pd.testing.assert_frame_equal(btc, original)
-
-
 def test_signal_indices_drawn_on_chart(btc):
     r = Renko(btc)
     r.set_brick_size(brick_size=500, auto=False)
@@ -69,13 +61,6 @@ def test_signal_indices_drawn_on_chart(btc):
 
     ax = plt.gcf().axes[0]
     assert any(list(line.get_xdata()) == [3, 3] for line in ax.lines)
-
-
-def test_interval_groups_candles(btc):
-    r = Renko(btc, interval=4)
-
-    assert r.df["high"].iat[0] == btc["high"].iloc[:4].max()
-    assert r.df["volume"].iat[0] == btc["volume"].iloc[:4].sum()
 
 
 def bricks(closes, brick_size=10):

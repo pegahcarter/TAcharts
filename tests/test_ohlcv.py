@@ -1,22 +1,9 @@
-import os
-
 import pandas as pd
-import pytest
 
 from TAcharts.indicators.renko import Renko
 from TAcharts.utils import ohlcv
 from TAcharts.utils.demo_df import demo_df
 from TAcharts.utils.ohlcv import OHLCV
-
-from conftest import ROOT
-
-
-@pytest.fixture
-def cache(tmp_path, monkeypatch):
-    basepath = tmp_path / "missing-parent" / "ohlcv"
-    monkeypatch.setattr(ohlcv, "BASEPATH", str(basepath))
-    monkeypatch.setattr(ohlcv, "DOWNLOAD_URL", os.path.join(ROOT, "ohlcv"))
-    return basepath
 
 
 def test_issue_17_downloads_and_loads_every_coin(cache, btc):
