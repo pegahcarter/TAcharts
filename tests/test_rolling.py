@@ -43,3 +43,10 @@ def test_mmo_matches_reference(btc):
 
     assert np.all(got[: n - 1] == 0)
     assert np.allclose(got[n - 1 :], expected[n - 1 :])
+
+
+def test_mean_of_integers_is_not_truncated():
+    # Regression for #41
+    src = np.array([1, 2, 4, 7])
+
+    assert rolling(src, fn="mean", n=2).tolist() == [0.0, 1.5, 3.0, 5.5]

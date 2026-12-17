@@ -27,7 +27,7 @@ def rolling(src, n=2, fn=None, axis=1):
         shape = (len(src) - n + 1, n)
         strides = src.strides * 2
         src_strided = stride_tricks.as_strided(src, shape=shape, strides=strides)
-        _rolling = np.zeros_like(src)
+        _rolling = np.zeros(len(src)) if fn == "mean" else np.zeros_like(src)
         _rolling[n - 1 :] = getattr(np, fn)(src_strided, axis=axis)
         return _rolling
     else:
