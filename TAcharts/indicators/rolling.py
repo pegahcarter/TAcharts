@@ -4,7 +4,6 @@ from __future__ import absolute_import, division, print_function, unicode_litera
 
 from TAcharts.wrappers import pd_series_to_np_array
 
-import pandas as pd
 import numpy as np
 
 
