@@ -23,20 +23,15 @@ here = os.path.abspath(os.path.dirname(__file__))
 with codecs.open(os.path.join(here, 'README.md'), encoding='utf-8') as readme:
     long_description = readme.read()
     
-contributors = [
-  '@rnarciso',
-  '@t3ch9'
-]
-
 setuptools.setup(
 
     name='TAcharts',
 
     version='0.0.30',
 
-    author='Carl Farterson',
+    author='Carter Carlson',
 
-    author_email='carlfarterson@gmail.com',
+    author_email='pegahcarter@gmail.com',
 
     license='MIT',
 
@@ -50,7 +45,7 @@ setuptools.setup(
 
     long_description_content_type='text/markdown',
 
-    url='https://github.com/carlfarterson/TAcharts',
+    url='https://github.com/pegahcarter/TAcharts',
 
     packages=setuptools.find_packages(),
 

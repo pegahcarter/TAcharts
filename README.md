@@ -189,7 +189,7 @@ b.build(n=20, ndev=2)
 b.plot()
 ```
 
-![bollinger](https://raw.githubusercontent.com/carlfarterson/TAcharts/master/img/bollinger.PNG)
+![bollinger](https://raw.githubusercontent.com/pegahcarter/TAcharts/master/img/bollinger.PNG)
 
 #### Ichimoku
 ```python
@@ -201,7 +201,7 @@ i.build(20, 60, 120, 30)
 i.plot()
 ```
 
-![ichimoku](https://raw.githubusercontent.com/carlfarterson/TAcharts/master/img/ichimoku.PNG)
+![ichimoku](https://raw.githubusercontent.com/pegahcarter/TAcharts/master/img/ichimoku.PNG)
 
 
 #### Renko
@@ -215,7 +215,7 @@ r.build()
 r.plot()
 ```
 
-![renko](https://raw.githubusercontent.com/carlfarterson/TAcharts/master/img/renko.PNG)
+![renko](https://raw.githubusercontent.com/pegahcarter/TAcharts/master/img/renko.PNG)
 
 ---
 
