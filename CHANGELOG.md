@@ -1,0 +1,51 @@
+# Changelog
+
+## 1.0.0
+
+Changes since 0.0.29, the last release on PyPI.
+
+### Breaking
+
+* `fill_values` no longer takes the undefined `end` argument and keeps the last average.
+* `args_to_dtype` converts only the first positional argument (the data). Later
+  positional arguments, such as window lengths, are left as they are.
+* `pd_series_to_np_array` converts each `pd.Series` argument on its own.
+* `apply_across` raises `ValueError` when it gets no lists.
+* `OHLCV` downloads the sample CSVs on first use and caches them in
+  `~/.cache/TAcharts/ohlcv` (or `$XDG_CACHE_HOME/TAcharts/ohlcv`). `Renko` and the
+  other charts load their default data through it.
+* `area_between` returns the unsigned area and splits segments at crossings.
+
+### Fixed
+
+* `roc` divides the n-period change, not the n-th order difference.
+* `rolling` keeps the first full window of a rolling sum, and `rolling` and `rsi`
+  return floats for integer input.
+* `atr` computes the true range with `np.maximum.reduce`.
+* `ichimoku` builds its lines from rolling max and min and extends dates safely.
+* `renko` builds and plots from the stored close and brick size, and truncates the
+  brick gap toward zero.
+* The bundled OHLCV date format (`YYYY:MM:DD HH:MM:SS`) is parsed explicitly.
+* Unused imports are gone, including the undeclared `requests`.
+
+### Performance
+
+* `rolling`, `sma`, `ema`, `rsi`, `roc`, `macd` and `atr` are computed in numpy and are
+  faster than their pandas equivalents. `sdev` still calls pandas. See the README
+  benchmarks.
+
+### Packaging
+
+* Relicensed under MIT. The repository held the GPLv3 text while the package metadata
+  and PyPI declared MIT. The license is an SPDX expression and `pyproject.toml` requires
+  setuptools 77 or later.
+* The package is marked Production/Stable. The author is Carter Carlson, and the URL
+  and README images point at `pegahcarter/TAcharts`.
+* Dependency floors are set to versions with Python 3.9 wheels, and CI runs the tests on
+  Python 3.9 to 3.15 and builds the package.
+
+### Known issues
+
+* `group_candles` reads `close` from the first candle of the next group and drops the
+  final full group
+  ([#43](https://github.com/pegahcarter/TAcharts/issues/43)).
