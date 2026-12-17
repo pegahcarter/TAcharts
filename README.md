@@ -1,4 +1,4 @@
-# TAcharts 0.0.30
+# TAcharts 1.0.0
 ### By: Carter Carlson
 ##### Contributors: [@juanfrcaliz](https://github.com/juanfrcaliz), [@rnarciso](https://github.com/rnarciso), [@t3ch9](https://github.com/t3ch9)
 
