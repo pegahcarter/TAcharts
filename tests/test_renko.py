@@ -81,3 +81,31 @@ def test_interval_groups_candles(btc):
 
     assert r.df["high"].iat[0] == btc["high"].iloc[:4].max()
     assert r.df["volume"].iat[0] == btc["volume"].iloc[:4].sum()
+
+
+def bricks(closes, brick_size=10):
+    df = pd.DataFrame(
+        {
+            "date": pd.date_range("2022-01-01", periods=len(closes), freq="h"),
+            "open": closes,
+            "high": closes,
+            "low": closes,
+            "close": closes,
+        }
+    )
+    r = Renko(df)
+    r.set_brick_size(brick_size=brick_size, auto=False)
+    return r.build()
+
+
+def test_partial_move_down_does_not_paint_brick():
+    # 85 is 1.5 bricks below 100: one brick to 90, not two to 80
+    assert bricks([100.0, 85.0])["price"] == [100.0, 90.0]
+
+
+def test_reversal_needs_two_full_bricks():
+    renko = bricks([100.0, 120.0, 105.0, 95.0, 80.0])
+
+    assert renko["price"] == [100.0, 110.0, 120.0, 100.0, 90.0, 80.0]
+    # 105 is only 1.5 bricks below the 120 top; the reversal waits for 95
+    assert renko["index"] == [0, 1, 1, 3, 4, 4]

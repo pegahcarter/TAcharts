@@ -67,7 +67,8 @@ class Renko:
 
         num_bricks = 0
 
-        gap = (price - self.renko["price"][-1]) // self.brick_size
+        # Truncate toward zero: floor division counts a partial drop as a full brick
+        gap = np.trunc((price - self.renko["price"][-1]) / self.brick_size)
         direction = np.sign(gap)
         # No gap means there's not a new brick
         if direction == 0:
