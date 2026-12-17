@@ -3,7 +3,9 @@ import os
 import pandas as pd
 import pytest
 
+from TAcharts.indicators.renko import Renko
 from TAcharts.utils import ohlcv
+from TAcharts.utils.demo_df import demo_df
 from TAcharts.utils.ohlcv import OHLCV
 
 from conftest import ROOT
@@ -39,3 +41,11 @@ def test_usecols(cache):
 
     assert list(data.btc.columns) == ["date", "close"]
 
+
+def test_demo_df_and_renko_default_to_btc(cache, btc):
+    pd.testing.assert_frame_equal(demo_df(), btc)
+
+    r = Renko()
+    r.set_brick_size(auto=True, atr_interval=2)
+    r.build()
+    assert [str(p) for p in cache.iterdir()] == [str(cache / "btc.csv")]
