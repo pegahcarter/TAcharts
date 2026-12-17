@@ -163,46 +163,44 @@ btc.csv (7,940 rows), median time per call:
 
 | function | TAcharts | pandas | TAcharts / pandas |
 |---|---:|---:|---:|
-| sma \* | 55.4 µs | 77.8 µs | 0.71x |
-| rolling sum \* | 50.8 µs | 77.1 µs | 0.66x |
-| rolling mean | 130 µs | 77.6 µs | 1.67x |
-| rolling max | 207 µs | 109 µs | 1.90x |
-| rolling min | 209 µs | 107 µs | 1.96x |
-| ema | 66.4 µs | 63.1 µs | 1.05x |
+| sma | 55.8 µs | 77.8 µs | 0.72x |
+| rolling sum | 51.9 µs | 76.8 µs | 0.68x |
+| rolling mean | 131 µs | 77.6 µs | 1.69x |
+| rolling max | 209 µs | 113 µs | 1.85x |
+| rolling min | 208 µs | 110 µs | 1.90x |
+| ema | 66.2 µs | 62.6 µs | 1.06x |
 | sdev | 126 µs | 123 µs | 1.03x |
-| atr \* | 123 µs | 290 µs | 0.42x |
-| roc \*\* | 99.8 µs | 68.6 µs | 1.45x |
-| rsi | 3.38 ms | 229 µs | 14.79x |
-| macd | 138 µs | 159 µs | 0.87x |
+| atr | 120 µs | 285 µs | 0.42x |
+| roc \* | 90.1 µs | 68.2 µs | 1.32x |
+| rsi | 3.39 ms | 227 µs | 14.90x |
+| macd | 139 µs | 160 µs | 0.87x |
 
 synthetic (1,000,000 rows), median time per call:
 
 | function | TAcharts | pandas | TAcharts / pandas |
 |---|---:|---:|---:|
-| sma \* | 6.76 ms | 9.67 ms | 0.70x |
-| rolling sum \* | 6.49 ms | 9.5 ms | 0.68x |
-| rolling mean | 16.7 ms | 9.67 ms | 1.73x |
-| rolling max | 26.3 ms | 21 ms | 1.25x |
-| rolling min | 26 ms | 20.9 ms | 1.24x |
-| ema | 9.81 ms | 9.82 ms | 1.00x |
-| sdev | 16.3 ms | 16.4 ms | 1.00x |
-| atr \* | 18.1 ms | 22.9 ms | 0.79x |
-| roc \*\* | 12.3 ms | 1.76 ms | 6.95x |
-| rsi | 435 ms | 28.3 ms | 15.35x |
-| macd | 12.6 ms | 12.6 ms | 1.00x |
+| sma | 6.86 ms | 10.5 ms | 0.66x |
+| rolling sum | 6.53 ms | 10.1 ms | 0.65x |
+| rolling mean | 16.3 ms | 10.3 ms | 1.58x |
+| rolling max | 26.4 ms | 21.7 ms | 1.22x |
+| rolling min | 26.4 ms | 21.7 ms | 1.22x |
+| ema | 9.43 ms | 9.42 ms | 1.00x |
+| sdev | 16.8 ms | 16.7 ms | 1.00x |
+| atr | 18.7 ms | 22.6 ms | 0.83x |
+| roc \* | 11.2 ms | 1.76 ms | 6.38x |
+| rsi | 431 ms | 28.3 ms | 15.27x |
+| macd | 12.8 ms | 12.8 ms | 1.00x |
 
-\* atr, rolling sum, sma: TAcharts zeroes index n - 1, the first full window ([#28](https://github.com/pegahcarter/TAcharts/issues/28)).
-
-\*\* roc: TAcharts uses the n-th order difference, not the change over n periods, so its values differ from pct_change(n) ([#32](https://github.com/pegahcarter/TAcharts/issues/32)).
+\* roc: TAcharts uses the n-th order difference, not the change over n periods, so its values differ from pct_change(n) ([#32](https://github.com/pegahcarter/TAcharts/issues/32)).
 
 Wrapper overhead on `close` as a pd.Series, median time per call:
 
 | call | btc.csv (7,940 rows) | synthetic (1,000,000 rows) |
 |---|---:|---:|
-| `@pd_series_to_np_array` (identity function) | 21.1 µs | 544 µs |
-| `@args_to_dtype(np.array)` (identity function) | 4.17 µs | 266 µs |
-| `sma(series)` | 55.6 µs | 4.69 ms |
-| `sma.__wrapped__(ndarray)` (no conversion) | 29.3 µs | 3.98 ms |
+| `@pd_series_to_np_array` (identity function) | 21.3 µs | 555 µs |
+| `@args_to_dtype(np.array)` (identity function) | 3.97 µs | 274 µs |
+| `sma(series)` | 55.3 µs | 4.62 ms |
+| `sma.__wrapped__(ndarray)` (no conversion) | 29.9 µs | 3.92 ms |
 
 What the numbers show:
 * `rolling(fn="sum")`, and `sma` and `atr` built on it, use a numpy cumulative sum and
@@ -215,9 +213,9 @@ What the numbers show:
 * Converting a `pd.Series` in `@pd_series_to_np_array` takes about half of an `sma`
   call on `btc.csv`, and about 15% at 1,000,000 rows.
 
-Times from two runs differed by under 10% on every row. At 1,000,000 rows a call's time
-also depends on what ran before it in the same process: `sma(series)` measures 4.7 ms
-in the wrapper table but 6.8 ms as the first row of the main table.
+Times from two runs differed by under 15% on every row. At 1,000,000 rows a call's time
+also depends on what ran before it in the same process: `sma(series)` measures 4.6 ms
+in the wrapper table but 6.9 ms as the first row of the main table.
 
 ---
 
