@@ -1,7 +1,8 @@
 import ast
+import importlib.util
 import os
 import re
-import sys
+import sysconfig
 
 from conftest import ROOT
 
@@ -29,13 +30,25 @@ def imported_modules():
                     yield path, node.module.split(".")[0]
 
 
+def is_stdlib(module):
+    # sys.stdlib_module_names needs Python 3.10
+    spec = importlib.util.find_spec(module)
+    if spec is None or spec.origin is None:
+        return False
+    if spec.origin in ("built-in", "frozen"):
+        return True
+    origin = os.path.realpath(spec.origin)
+    stdlib = os.path.realpath(sysconfig.get_paths()["stdlib"])
+    return origin.startswith(stdlib + os.sep) and "site-packages" not in origin
+
+
 def test_every_third_party_import_is_declared():
-    allowed = install_requires() | set(sys.stdlib_module_names) | {"TAcharts"}
+    allowed = install_requires() | {"TAcharts"}
 
     undeclared = sorted(
         (os.path.relpath(path, ROOT), module)
         for path, module in imported_modules()
-        if module not in allowed
+        if module not in allowed and not is_stdlib(module)
     )
 
     assert undeclared == []
