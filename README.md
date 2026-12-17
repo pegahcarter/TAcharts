@@ -139,6 +139,6 @@ r.plot()
 
 ### Running tests
 ```bash
-pip install pytest
+pip install -r requirements.txt
 pytest
 ```
