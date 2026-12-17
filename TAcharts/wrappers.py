@@ -24,22 +24,43 @@ def args_to_dtype(dtype):
     return format_args
 
 
+def _series_to_array(series):
+    """ The Series as a numpy.array with NaN filled as 0.  A numeric Series without
+    NaN is returned without a copy, so the array may share the Series' memory. """
+
+    arr = series.to_numpy()
+    if arr.dtype.kind in "biu":
+        return arr
+    # Every product is >= 0 or NaN, so the dot product is NaN only if an element is
+    if arr.dtype.kind == "f" and not np.isnan(np.dot(arr, arr)):
+        return arr
+    return series.fillna(0).to_numpy()
+
+
 def pd_series_to_np_array(fn):
     """ Convert each pandas.Series positional argument to a numpy.array, with NaN
     filled as 0.  If the first argument is a pandas.Series and the result has one
-    value per row, the result is returned as a pandas.Series on that index. """
+    value per row, the result is returned as a pandas.Series on that index.
+
+    An array may share memory with its Series, so `fn` must not write into it. """
 
     @functools.wraps(fn)
     def wrapper(*args, **kwargs):
         index = args[0].index if args and isinstance(args[0], pd.Series) else None
 
         args = tuple(
-            x.fillna(0).to_numpy() if isinstance(x, pd.Series) else x for x in args
+            _series_to_array(x) if isinstance(x, pd.Series) else x for x in args
         )
         result = fn(*args, **kwargs)
 
         if index is not None and np.ndim(result) == 1 and len(result) == len(index):
-            return pd.Series(data=result, index=index)
+            # A result that is (a view of) an input array would share the caller's
+            # memory, so only a result `fn` allocated is wrapped without a copy
+            copy = isinstance(result, np.ndarray) and any(
+                isinstance(x, np.ndarray) and np.may_share_memory(result, x)
+                for x in args
+            )
+            return pd.Series(data=result, index=index, copy=copy)
         return result
 
     return wrapper
