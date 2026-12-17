@@ -72,3 +72,41 @@ def _scan(u, a, b, y0):
     buf *= a * powers
     return buf.ravel()[:N]
 
+
+def _ewm(u, alpha, y0):
+    """ y[t] = (1 - alpha) * y[t - 1] + alpha * u[t] with y[-1] = y0, for
+    0 < alpha <= 1.  NaN and inf in `u` or `y0` give what a sequential loop gives. """
+
+    u = np.asarray(u, dtype=float)
+    b = 1.0 - alpha
+    if len(u) == 0:
+        return np.empty(0)
+    if _in_range(u) and abs(y0) < 2.0 ** 512:
+        return _scan(u, alpha, b, y0)
+
+    finite = np.isfinite(u)
+    v = np.where(finite, u, 0.0)
+    start = y0 if math.isfinite(y0) else 0.0
+    # Scale by a power of two, which is exact, to bring |v| and |start| below 1
+    e = math.frexp(max(np.abs(v).max(initial=0.0), abs(start)))[1]
+    y = np.ldexp(_scan(np.ldexp(v, -e), alpha, b, math.ldexp(start, -e)), e)
+
+    if math.isfinite(y0):
+        if finite.all():
+            return y
+        first = int(np.argmin(finite))
+    else:
+        first = 0
+    # From the first non-finite term on, the loop's y is non-finite.  With b = 0
+    # the next step is 0 * y = NaN.  With b > 0, a and b keep the sign of inf, so
+    # y is the cumulative IEEE sum of the non-finite terms.
+    if b == 0:
+        y[first:] = np.nan
+        if math.isfinite(y0):
+            y[first] = alpha * u[first]
+        return y
+    terms = np.where(finite[first:], 0.0, u[first:])
+    if not math.isfinite(y0):
+        terms[0] += y0
+    y[first:] = np.cumsum(terms)
+    return y
