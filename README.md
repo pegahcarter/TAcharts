@@ -146,9 +146,8 @@ r.plot()
 ### Benchmarks
 `benchmarks/benchmark.py` times each indicator against its pandas equivalent, on the
 bundled `ohlcv/btc.csv` and on a 1,000,000-row synthetic random walk. Before timing a
-pair it checks that both return the same values wherever both are defined, or reports
-the known difference under the table. Each time is the median of 7 `timeit` repeats.
-To rerun it:
+pair it checks that both return the same values wherever both are defined. Each time
+is the median of 7 `timeit` repeats. To rerun it:
 
 ```bash
 pip install -r requirements.txt
@@ -164,44 +163,42 @@ btc.csv (7,940 rows), median time per call:
 
 | function | TAcharts | pandas | TAcharts / pandas |
 |---|---:|---:|---:|
-| sma | 55.8 µs | 77.8 µs | 0.72x |
-| rolling sum | 51.9 µs | 76.8 µs | 0.68x |
-| rolling mean | 131 µs | 77.6 µs | 1.69x |
-| rolling max | 209 µs | 113 µs | 1.85x |
-| rolling min | 208 µs | 110 µs | 1.90x |
-| ema | 66.2 µs | 62.6 µs | 1.06x |
-| sdev | 126 µs | 123 µs | 1.03x |
-| atr | 120 µs | 285 µs | 0.42x |
-| roc \* | 90.1 µs | 68.2 µs | 1.32x |
-| rsi | 3.39 ms | 227 µs | 14.90x |
-| macd | 139 µs | 160 µs | 0.87x |
+| sma | 55.4 µs | 77.3 µs | 0.72x |
+| rolling sum | 50.9 µs | 76.6 µs | 0.66x |
+| rolling mean | 135 µs | 77.5 µs | 1.74x |
+| rolling max | 208 µs | 112 µs | 1.86x |
+| rolling min | 207 µs | 109 µs | 1.91x |
+| ema | 65.3 µs | 62.4 µs | 1.05x |
+| sdev | 125 µs | 122 µs | 1.03x |
+| atr | 122 µs | 286 µs | 0.43x |
+| roc | 34.6 µs | 67.2 µs | 0.52x |
+| rsi | 3.39 ms | 225 µs | 15.05x |
+| macd | 137 µs | 159 µs | 0.86x |
 
 synthetic (1,000,000 rows), median time per call:
 
 | function | TAcharts | pandas | TAcharts / pandas |
 |---|---:|---:|---:|
-| sma | 6.86 ms | 10.5 ms | 0.66x |
-| rolling sum | 6.53 ms | 10.1 ms | 0.65x |
-| rolling mean | 16.3 ms | 10.3 ms | 1.58x |
-| rolling max | 26.4 ms | 21.7 ms | 1.22x |
-| rolling min | 26.4 ms | 21.7 ms | 1.22x |
-| ema | 9.43 ms | 9.42 ms | 1.00x |
-| sdev | 16.8 ms | 16.7 ms | 1.00x |
-| atr | 18.7 ms | 22.6 ms | 0.83x |
-| roc \* | 11.2 ms | 1.76 ms | 6.38x |
-| rsi | 431 ms | 28.3 ms | 15.27x |
-| macd | 12.8 ms | 12.8 ms | 1.00x |
-
-\* roc: TAcharts uses the n-th order difference, not the change over n periods, so its values differ from pct_change(n) ([#32](https://github.com/pegahcarter/TAcharts/issues/32)).
+| sma | 6.93 ms | 9.56 ms | 0.72x |
+| rolling sum | 6.62 ms | 9.43 ms | 0.70x |
+| rolling mean | 16.8 ms | 9.61 ms | 1.75x |
+| rolling max | 26.1 ms | 21 ms | 1.24x |
+| rolling min | 26.3 ms | 21 ms | 1.25x |
+| ema | 8.66 ms | 8.65 ms | 1.00x |
+| sdev | 17 ms | 17 ms | 1.00x |
+| atr | 18.2 ms | 22.4 ms | 0.81x |
+| roc | 2.34 ms | 1.73 ms | 1.35x |
+| rsi | 437 ms | 29.1 ms | 15.03x |
+| macd | 12.5 ms | 12.6 ms | 1.00x |
 
 Wrapper overhead on `close` as a pd.Series, median time per call:
 
 | call | btc.csv (7,940 rows) | synthetic (1,000,000 rows) |
 |---|---:|---:|
-| `@pd_series_to_np_array` (identity function) | 21.3 µs | 555 µs |
-| `@args_to_dtype(np.array)` (identity function) | 3.97 µs | 274 µs |
-| `sma(series)` | 55.3 µs | 4.62 ms |
-| `sma.__wrapped__(ndarray)` (no conversion) | 29.9 µs | 3.92 ms |
+| `@pd_series_to_np_array` (identity function) | 21 µs | 551 µs |
+| `@args_to_dtype(np.array)` (identity function) | 4.1 µs | 268 µs |
+| `sma(series)` | 55.5 µs | 4.69 ms |
+| `sma.__wrapped__(ndarray)` (no conversion) | 30.2 µs | 3.99 ms |
 
 What the numbers show:
 * `rolling(fn="sum")`, and `sma` and `atr` built on it, use a numpy cumulative sum and
@@ -209,13 +206,14 @@ What the numbers show:
 * `rolling` mean, max and min use a strided numpy view and are slower than pandas
   (1.2x to 2x).
 * `ema`, `sdev` and `macd` call pandas themselves and stay within about 15% of it.
-* `rsi` steps through the series in a Python loop and is about 15x slower. `roc` is
-  slower as well.
+* `roc` is about 2x faster on `btc.csv` but 1.35x slower at 1,000,000 rows, where most
+  of the gap is the Series conversion shown in the wrapper table.
+* `rsi` steps through the series in a Python loop and is about 15x slower.
 * Converting a `pd.Series` in `@pd_series_to_np_array` takes about half of an `sma`
   call on `btc.csv`, and about 15% at 1,000,000 rows.
 
-Times from two runs differed by under 15% on every row. At 1,000,000 rows a call's time
-also depends on what ran before it in the same process: `sma(series)` measures 4.6 ms
+Times from two runs differed by under 10% on every row. At 1,000,000 rows a call's time
+also depends on what ran before it in the same process: `sma(series)` measures 4.7 ms
 in the wrapper table but 6.9 ms as the first row of the main table.
 
 ---
