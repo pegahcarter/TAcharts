@@ -186,6 +186,15 @@ def machine():
     )
 
 
+def dataset_label(name, df, sep=None):
+    """'btc.csv (7,940 rows)', 'btc.csv · 7,940 rows', or just the row count
+    for a dataset without a name."""
+    rows = f"{len(df):,} rows"
+    if name is None:
+        return rows
+    return f"{name}{sep}{rows}" if sep else f"{name} ({rows})"
+
+
 def write_charts(directory, slug, title, results, repeat):
     os.makedirs(directory, exist_ok=True)
     repeats = f"{repeat} timeit repeat{'' if repeat == 1 else 's'}"
@@ -210,12 +219,12 @@ def main():
     btc = load_btc()
     datasets = [
         ("btc", "btc.csv", btc),
-        ("synthetic", "synthetic", synthetic(args.rows)),
+        ("synthetic", None, synthetic(args.rows)),
     ]
 
     print(machine())
     for slug, name, df in datasets:
-        label = f"{name} ({len(df):,} rows)"
+        label = dataset_label(name, df)
         print()
         print(f"{label}, median time per call:")
         print()
@@ -229,14 +238,14 @@ def main():
             results.append((fn_name, description, ta_t, pd_t))
             print(f"| {fn_name} | {fmt(ta_t)} | {fmt(pd_t)} | {ta_t / pd_t:.2f}x |")
         if args.charts:
-            write_charts(args.charts, slug, f"{name} · {len(df):,} rows",
+            write_charts(args.charts, slug, dataset_label(name, df, " · "),
                          results, args.repeat)
 
     print()
     print("Wrapper overhead on `close` as a pd.Series, median time per call:")
     print()
     print("| call |"
-          + "".join(f" {name} ({len(df):,} rows) |" for _, name, df in datasets))
+          + "".join(f" {dataset_label(name, df)} |" for _, name, df in datasets))
     print("|---|" + "---:|" * len(datasets))
     via_series_wrapper = pd_series_to_np_array(identity)
     via_args_to_dtype = args_to_dtype(np.array)(identity)
