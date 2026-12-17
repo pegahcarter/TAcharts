@@ -1,35 +1,35 @@
 #!/usr/bin/env python
 # -*- coding: utf-8; py-indent-offset:4 -*-
-import TAcharts
-
 import os
 import pandas as pd
 
-DOWNLOAD_URL = "https://raw.githubusercontent.com/carlfarterson/TAcharts/master/ohlcv"
+DOWNLOAD_URL = "https://raw.githubusercontent.com/pegahcarter/TAcharts/master/ohlcv"
 COINS = ["btc", "eth", "ethusd", "xrp", "ltc", "eos", "ada"]
-BASEPATH = f"{TAcharts.__path__[0]}/ohlcv"
+# A user cache directory, since the installed package directory may be read-only
+BASEPATH = os.path.join(
+    os.environ.get("XDG_CACHE_HOME") or os.path.join(os.path.expanduser("~"), ".cache"),
+    "TAcharts",
+    "ohlcv",
+)
+
+
+def load_ohlcv(coin, usecols=None):
+    """ Return the 1-hour OHLCV data for `coin`, downloading it on first use """
+
+    path = os.path.join(BASEPATH, f"{coin}.csv")
+    if not os.path.isfile(path):
+        os.makedirs(BASEPATH, exist_ok=True)
+        # Download to a temporary file so an interrupted fetch is not cached
+        tmp_path = f"{path}.part"
+        pd.read_csv(f"{DOWNLOAD_URL}/{coin}.csv").to_csv(tmp_path, index=False)
+        os.replace(tmp_path, path)
+
+    return pd.read_csv(path, usecols=usecols)
+
 
 class OHLCV:
+    """ 1-hour OHLCV data for each coin in COINS, set as an attribute per coin """
 
-    # Check if we have already pulled the price data and saved it locally
     def __init__(self, usecols=None):
-
-        # If we have not yet saved OHLCV prices locally, fetch them from github
-        if not os.path.isdir(self.basepath):
-            self.fetch_OHLCV()
-
-        # Now that we have OHLCV prices saved, fetch them and set themn to ourself
-        for coin in self.coins:
-            df = pd.read_csv(f"{self.basepath}/{coin}.csv")
-            setattr(self, coin, df)
-
-    # Download 1-hour CSV OHLCV files for 2019
-    def fetch_OHLCV(self):
-        
-        # Create data directory first
-        os.mkdir(self.basepath)
-
-        # Fetch OHLCV data for each coin and save it locally
-        for coin in self.coins:
-            df = pd.read_csv(f"{DOWNLOAD_URL}/{coin}.csv")
-            df.to_csv(f"{self.basepath}/{coin}.csv", index=False)
+        for coin in COINS:
+            setattr(self, coin, load_ohlcv(coin, usecols=usecols))
