@@ -7,7 +7,8 @@ import numpy as np
 
 
 def fill_values(averages, interval):
-    """ Fill missing values with evenly spaced samples.
+    """ Fill missing values with evenly spaced samples: `interval` values from each
+    average up to the next, then the last average.
 
     Example: You're using 15-min candlestick data but want to include a 1-hour moving
         average with a value at every 15-min mark, and not just every 1-hour mark.
@@ -19,9 +20,9 @@ def fill_values(averages, interval):
     )
 
     # Generate evenly-spaced samples between every point
-    avgs_gen = (np.linspace(*x, end) for x in avgs_zip)
+    avgs_gen = (np.linspace(*x) for x in avgs_zip)
 
-    # Unpack all values into one list
-    _fill_values = list(itertools.chain.from_iterable(avgs_gen))
+    # Unpack all values into one list; endpoint=False leaves out the last average
+    _fill_values = list(itertools.chain.from_iterable(avgs_gen)) + list(averages[-1:])
 
     return _fill_values

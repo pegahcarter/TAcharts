@@ -39,8 +39,8 @@ that many candles into one.
 * `area_between(line1, line2)`: find the area between line1 and line2
 * `crossover(x1, x2)`: find all instances of intersections between two lines
 * `draw_candlesticks(ax, df)`: add candlestick visuals to a matplotlib chart
-* `fill_values(averages, interval, target_len)`: Fill missing values with evenly
-  spaced samples.
+* `fill_values(averages, interval)`: Fill missing values with evenly spaced samples,
+  `interval` per gap between averages.
   * Example: You're using 15-min candlestick data to find the 1-hour moving average
   and want a value at every 15-min mark, and not every 1-hour mark.
 * `group_candles(df, interval=4)`: combine candles so instead of needing a different
