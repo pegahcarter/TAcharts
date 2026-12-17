@@ -10,106 +10,6 @@ pandas.  [Benchmarks](#benchmarks) compares `sma`, `rolling`, `ema`, `sdev`, `at
 `rsi` and `macd` with their pandas equivalents: all but `sdev` are faster, both on the
 bundled data and at 1,000,000 rows.
 
-### Benchmarks
-`benchmarks/benchmark.py` times each indicator against its pandas equivalent, on the
-bundled `ohlcv/btc.csv` and on a 1,000,000-row synthetic random walk. Before timing a
-pair it checks that both return the same values wherever both are defined. Each time
-is the median of 7 `timeit` repeats. To rerun it:
-
-```bash
-pip install -r requirements.txt
-python benchmarks/benchmark.py --charts benchmarks/img
-```
-
-`--rows` sets the size of the synthetic series, `--repeat` the number of repeats, and
-`--charts` writes the charts below from the same run. The results are from an Intel Core
-Ultra 7 355 on Linux 7.0 with Python 3.14.4, pandas 3.1.2, numpy 2.5.5 and matplotlib
-3.11.2. In each row the longer bar is the slower call.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/pegahcarter/TAcharts/master/benchmarks/img/btc-dark.svg">
-  <img alt="TAcharts vs pandas on btc.csv (7,940 rows), median time per call" src="https://raw.githubusercontent.com/pegahcarter/TAcharts/master/benchmarks/img/btc-light.svg">
-</picture>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/pegahcarter/TAcharts/master/benchmarks/img/synthetic-dark.svg">
-  <img alt="TAcharts vs pandas on a 1,000,000-row synthetic series, median time per call" src="https://raw.githubusercontent.com/pegahcarter/TAcharts/master/benchmarks/img/synthetic-light.svg">
-</picture>
-
-<details>
-<summary>Exact times (a ratio below 1 means TAcharts is faster)</summary>
-
-btc.csv (7,940 rows), median time per call:
-
-| function | TAcharts | pandas | TAcharts / pandas |
-|---|---:|---:|---:|
-| sma | 35.5 µs | 69.9 µs | 0.51x |
-| rolling sum | 32.7 µs | 69.6 µs | 0.47x |
-| rolling mean | 34.9 µs | 70.2 µs | 0.50x |
-| rolling max | 51.6 µs | 101 µs | 0.51x |
-| rolling min | 51.4 µs | 97.7 µs | 0.53x |
-| ema | 49.7 µs | 56.4 µs | 0.88x |
-| sdev | 114 µs | 110 µs | 1.03x |
-| atr | 78.7 µs | 259 µs | 0.30x |
-| roc | 13.1 µs | 66.5 µs | 0.20x |
-| rsi | 151 µs | 228 µs | 0.66x |
-| macd | 115 µs | 156 µs | 0.74x |
-
-1,000,000 rows, median time per call:
-
-| function | TAcharts | pandas | TAcharts / pandas |
-|---|---:|---:|---:|
-| sma | 5.76 ms | 9.59 ms | 0.60x |
-| rolling sum | 5.26 ms | 9.53 ms | 0.55x |
-| rolling mean | 5.58 ms | 9.56 ms | 0.58x |
-| rolling max | 14.4 ms | 21.1 ms | 0.68x |
-| rolling min | 9.11 ms | 20 ms | 0.45x |
-| ema | 4.38 ms | 8.03 ms | 0.55x |
-| sdev | 15.4 ms | 15.5 ms | 1.00x |
-| atr | 18.1 ms | 21.3 ms | 0.85x |
-| roc | 1.11 ms | 1.55 ms | 0.71x |
-| rsi | 13.4 ms | 26.7 ms | 0.50x |
-| macd | 10.1 ms | 11.7 ms | 0.86x |
-
-</details>
-
-Wrapper overhead on `close` as a pd.Series, median time per call:
-
-| call | btc.csv (7,940 rows) | 1,000,000 rows |
-|---|---:|---:|
-| `@pd_series_to_np_array` (identity function) | 8.89 µs | 262 µs |
-| `@args_to_dtype(np.array)` (identity function) | 3.42 µs | 242 µs |
-| `sma(series)` | 35.4 µs | 4.03 ms |
-| `sma.__wrapped__(ndarray)` (no conversion) | 26.8 µs | 3.57 ms |
-
-What the numbers show:
-* `rolling(fn="sum")` and `rolling(fn="mean")`, and `sma` built on them, use a numpy
-  cumulative sum and are about 2x faster than pandas on `btc.csv` and 1.7x to 1.8x
-  faster at 1,000,000 rows.  `atr`, which also uses it, is 3.3x and 1.2x faster.
-* `rolling` max and min take each window's extreme from one prefix and one suffix scan
-  over blocks of `n` (van Herk/Gil-Werman), which is O(n) whatever the window.  They are
-  about 2x faster on `btc.csv` and 1.5x to 2.2x faster at 1,000,000 rows.
-* `ema`, `rsi` and `macd` solve the smoothing recurrence in blocks of numpy operations.
-  `ema` is 1.1x faster on `btc.csv` and 1.8x faster at 1,000,000 rows, `rsi` 1.5x and
-  2x, and `macd` 1.35x and 1.16x.  `ema` still passes input that holds `NaN` or `inf`
-  to pandas, because pandas skips `NaN` when it weights the average.
-* `roc` is 5x faster on `btc.csv` and 1.4x faster at 1,000,000 rows.
-* `sdev` still calls pandas and runs at its speed.  A numpy version built from
-  cumulative sums was no faster at 1,000,000 rows, so it was not kept.
-* `@pd_series_to_np_array` passes a Series without `NaN` to the function without
-  copying it.  The identity function returns its input, so the wrapper copies the
-  result before wrapping it, and at 1,000,000 rows that copy is most of the 262 µs.
-  For `sma`, the conversion and re-wrapping take about a quarter of the call on
-  `btc.csv` and about a tenth at 1,000,000 rows.
-
-Times from a second run were within 15% of these on every row but one: `rolling` max at
-1,000,000 rows took 14.4 ms above and 7.7 ms in the second run.  At 1,000,000 rows a
-call's time also depends on what ran before it in the same process: `sma(series)`
-measures 4.0 ms in the wrapper table but 5.8 ms as the first row of the 1,000,000-row
-times.
-
----
-
 ### Methods
 #### Indicators With Chart Functionality
 * `Bollinger(df=None, filename=None, interval=None)`: Bollinger Bands
@@ -242,6 +142,106 @@ r.plot()
   def atr(high, low, close, n=14):
       pass
   ```
+
+---
+
+### Benchmarks
+`benchmarks/benchmark.py` times each indicator against its pandas equivalent, on the
+bundled `ohlcv/btc.csv` and on a 1,000,000-row synthetic random walk. Before timing a
+pair it checks that both return the same values wherever both are defined. Each time
+is the median of 7 `timeit` repeats. To rerun it:
+
+```bash
+pip install -r requirements.txt
+python benchmarks/benchmark.py --charts benchmarks/img
+```
+
+`--rows` sets the size of the synthetic series, `--repeat` the number of repeats, and
+`--charts` writes the charts below from the same run. The results are from an Intel Core
+Ultra 7 355 on Linux 7.0 with Python 3.14.4, pandas 3.1.2, numpy 2.5.5 and matplotlib
+3.11.2. In each row the longer bar is the slower call.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/pegahcarter/TAcharts/master/benchmarks/img/btc-dark.svg">
+  <img alt="TAcharts vs pandas on btc.csv (7,940 rows), median time per call" src="https://raw.githubusercontent.com/pegahcarter/TAcharts/master/benchmarks/img/btc-light.svg">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/pegahcarter/TAcharts/master/benchmarks/img/synthetic-dark.svg">
+  <img alt="TAcharts vs pandas on a 1,000,000-row synthetic series, median time per call" src="https://raw.githubusercontent.com/pegahcarter/TAcharts/master/benchmarks/img/synthetic-light.svg">
+</picture>
+
+<details>
+<summary>Exact times (a ratio below 1 means TAcharts is faster)</summary>
+
+btc.csv (7,940 rows), median time per call:
+
+| function | TAcharts | pandas | TAcharts / pandas |
+|---|---:|---:|---:|
+| sma | 35.5 µs | 69.9 µs | 0.51x |
+| rolling sum | 32.7 µs | 69.6 µs | 0.47x |
+| rolling mean | 34.9 µs | 70.2 µs | 0.50x |
+| rolling max | 51.6 µs | 101 µs | 0.51x |
+| rolling min | 51.4 µs | 97.7 µs | 0.53x |
+| ema | 49.7 µs | 56.4 µs | 0.88x |
+| sdev | 114 µs | 110 µs | 1.03x |
+| atr | 78.7 µs | 259 µs | 0.30x |
+| roc | 13.1 µs | 66.5 µs | 0.20x |
+| rsi | 151 µs | 228 µs | 0.66x |
+| macd | 115 µs | 156 µs | 0.74x |
+
+1,000,000 rows, median time per call:
+
+| function | TAcharts | pandas | TAcharts / pandas |
+|---|---:|---:|---:|
+| sma | 5.76 ms | 9.59 ms | 0.60x |
+| rolling sum | 5.26 ms | 9.53 ms | 0.55x |
+| rolling mean | 5.58 ms | 9.56 ms | 0.58x |
+| rolling max | 14.4 ms | 21.1 ms | 0.68x |
+| rolling min | 9.11 ms | 20 ms | 0.45x |
+| ema | 4.38 ms | 8.03 ms | 0.55x |
+| sdev | 15.4 ms | 15.5 ms | 1.00x |
+| atr | 18.1 ms | 21.3 ms | 0.85x |
+| roc | 1.11 ms | 1.55 ms | 0.71x |
+| rsi | 13.4 ms | 26.7 ms | 0.50x |
+| macd | 10.1 ms | 11.7 ms | 0.86x |
+
+</details>
+
+Wrapper overhead on `close` as a pd.Series, median time per call:
+
+| call | btc.csv (7,940 rows) | 1,000,000 rows |
+|---|---:|---:|
+| `@pd_series_to_np_array` (identity function) | 8.89 µs | 262 µs |
+| `@args_to_dtype(np.array)` (identity function) | 3.42 µs | 242 µs |
+| `sma(series)` | 35.4 µs | 4.03 ms |
+| `sma.__wrapped__(ndarray)` (no conversion) | 26.8 µs | 3.57 ms |
+
+What the numbers show:
+* `rolling(fn="sum")` and `rolling(fn="mean")`, and `sma` built on them, use a numpy
+  cumulative sum and are about 2x faster than pandas on `btc.csv` and 1.7x to 1.8x
+  faster at 1,000,000 rows.  `atr`, which also uses it, is 3.3x and 1.2x faster.
+* `rolling` max and min take each window's extreme from one prefix and one suffix scan
+  over blocks of `n` (van Herk/Gil-Werman), which is O(n) whatever the window.  They are
+  about 2x faster on `btc.csv` and 1.5x to 2.2x faster at 1,000,000 rows.
+* `ema`, `rsi` and `macd` solve the smoothing recurrence in blocks of numpy operations.
+  `ema` is 1.1x faster on `btc.csv` and 1.8x faster at 1,000,000 rows, `rsi` 1.5x and
+  2x, and `macd` 1.35x and 1.16x.  `ema` still passes input that holds `NaN` or `inf`
+  to pandas, because pandas skips `NaN` when it weights the average.
+* `roc` is 5x faster on `btc.csv` and 1.4x faster at 1,000,000 rows.
+* `sdev` still calls pandas and runs at its speed.  A numpy version built from
+  cumulative sums was no faster at 1,000,000 rows, so it was not kept.
+* `@pd_series_to_np_array` passes a Series without `NaN` to the function without
+  copying it.  The identity function returns its input, so the wrapper copies the
+  result before wrapping it, and at 1,000,000 rows that copy is most of the 262 µs.
+  For `sma`, the conversion and re-wrapping take about a quarter of the call on
+  `btc.csv` and about a tenth at 1,000,000 rows.
+
+Times from a second run were within 15% of these on every row but one: `rolling` max at
+1,000,000 rows took 14.4 ms above and 7.7 ms in the second run.  At 1,000,000 rows a
+call's time also depends on what ran before it in the same process: `sma(series)`
+measures 4.0 ms in the wrapper table but 5.8 ms as the first row of the 1,000,000-row
+times.
 
 ---
 
