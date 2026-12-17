@@ -5,9 +5,6 @@ Run from the repository root:
 
     python benchmarks/benchmark.py
 
-Parameters are passed by keyword: indicators decorated with `args_to_dtype`
-convert every positional argument, including the window (issue #31).
-
 Each pair is checked for matching values over the window where both are
 defined before it is timed. Times are medians of per-call times from
 `timeit`, and the output is a Markdown table.
@@ -127,26 +124,11 @@ def cases(df):
     ]
 
 
-# Known differences between a TAcharts function and its pandas equivalent.
-# While one exists it is reported under the table instead of raised; once the
-# values match, the note stops printing and the pair is checked as usual.
-ISSUES = "https://github.com/pegahcarter/TAcharts/issues/"
-NTH_ORDER_DIFF = (
-    "uses the n-th order difference, not the change over n periods, so its "
-    f"values differ from pct_change(n) ([#32]({ISSUES}32))"
-)
-
-
 def check(name, ta_fn, pd_fn, start):
-    """Assert both agree from `start`, or return the known difference."""
+    """Assert both return the same values from index `start` on."""
     ta = np.asarray(ta_fn(), dtype=float)
     pdv = np.asarray(pd_fn(), dtype=float)
     assert ta.shape == pdv.shape, (name, ta.shape, pdv.shape)
-    close = np.isclose(ta[start:], pdv[start:], rtol=1e-6, atol=1e-9)
-    if close.all():
-        return None
-    if name == "roc":
-        return NTH_ORDER_DIFF
     np.testing.assert_allclose(
         ta[start:], pdv[start:], rtol=1e-6, atol=1e-9, err_msg=name
     )
@@ -206,8 +188,6 @@ def main():
     ]
 
     print(machine())
-    notes = {}
-    marks = {}
     for label, df in datasets:
         print()
         print(f"{label}, median time per call:")
@@ -215,18 +195,10 @@ def main():
         print("| function | TAcharts | pandas | TAcharts / pandas |")
         print("|---|---:|---:|---:|")
         for name, ta_fn, pd_fn, start in cases(df):
-            note = check(name, ta_fn, pd_fn, start)
-            if note:
-                notes.setdefault(note, set()).add(name)
-                marks.setdefault(note, "\\*" * (len(marks) + 1))
+            check(name, ta_fn, pd_fn, start)
             ta_t = median_time(ta_fn, args.repeat)
             pd_t = median_time(pd_fn, args.repeat)
-            mark = f" {marks[note]}" if note else ""
-            print(f"| {name}{mark} | {fmt(ta_t)} | {fmt(pd_t)} | {ta_t / pd_t:.2f}x |")
-
-    for note, names in notes.items():
-        print()
-        print(f"{marks[note]} {', '.join(sorted(names))}: TAcharts {note}.")
+            print(f"| {name} | {fmt(ta_t)} | {fmt(pd_t)} | {ta_t / pd_t:.2f}x |")
 
     print()
     print("Wrapper overhead on `close` as a pd.Series, median time per call:")
