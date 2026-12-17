@@ -7,7 +7,8 @@ Run from the repository root:
 
 Each pair is checked for matching values over the window where both are
 defined before it is timed. Times are medians of per-call times from
-`timeit`, and the output is a Markdown table.
+`timeit`, and the output is a Markdown table. With --charts, the same
+results are also drawn as SVG bar charts (see charts.py).
 """
 import argparse
 import os
@@ -22,6 +23,8 @@ import pandas as pd
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
+
+import charts
 
 from TAcharts.indicators.atr import atr
 from TAcharts.indicators.ema import ema
@@ -87,40 +90,41 @@ def pandas_rsi(close, n):
 
 
 def cases(df):
-    """(name, TAcharts call, pandas call, first index both define)."""
+    """(name, pandas equivalent, TAcharts call, pandas call, first index both
+    define)."""
     h, l, c = df["high"], df["low"], df["close"]
 
     def roll(fn):
-        return lambda: rolling(c, n=N, fn=fn)
+        return (
+            f"rolling {fn}",
+            f"vs rolling({N}).{fn}()",
+            lambda: rolling(c, n=N, fn=fn),
+            lambda: getattr(c.rolling(N), fn)(),
+            N - 1,
+        )
 
     return [
-        ("sma", lambda: sma(c, n=N), lambda: c.rolling(N).mean(), N - 1),
-        ("rolling sum", roll("sum"), lambda: c.rolling(N).sum(), N - 1),
-        ("rolling mean", roll("mean"), lambda: c.rolling(N).mean(), N - 1),
-        ("rolling max", roll("max"), lambda: c.rolling(N).max(), N - 1),
-        ("rolling min", roll("min"), lambda: c.rolling(N).min(), N - 1),
-        (
-            "ema",
-            lambda: ema(c, n=N),
-            lambda: c.ewm(span=N, min_periods=1, adjust=False).mean(),
-            0,
-        ),
-        ("sdev", lambda: sdev(c, n=N), lambda: c.rolling(N).std(), N - 1),
-        (
-            "atr",
-            lambda: atr(h, l, c, n=N_ATR),
-            lambda: pandas_atr(h, l, c, N_ATR),
-            N_ATR - 1,
-        ),
-        ("roc", lambda: roc(c, n=N), lambda: c.pct_change(N), N),
-        ("rsi", lambda: rsi(c, n=N_RSI), lambda: pandas_rsi(c, N_RSI), N_RSI - 1),
-        (
-            "macd",
-            lambda: macd(c, slow=MACD_SLOW, fast=MACD_FAST),
-            lambda: c.ewm(span=MACD_FAST, adjust=False).mean()
-            - c.ewm(span=MACD_SLOW, adjust=False).mean(),
-            0,
-        ),
+        ("sma", f"vs rolling({N}).mean()", lambda: sma(c, n=N),
+         lambda: c.rolling(N).mean(), N - 1),
+        roll("sum"),
+        roll("mean"),
+        roll("max"),
+        roll("min"),
+        ("ema", f"vs ewm(span={N}).mean()", lambda: ema(c, n=N),
+         lambda: c.ewm(span=N, min_periods=1, adjust=False).mean(), 0),
+        ("sdev", f"vs rolling({N}).std()", lambda: sdev(c, n=N),
+         lambda: c.rolling(N).std(), N - 1),
+        ("atr", f"vs true range + rolling({N_ATR}).mean()",
+         lambda: atr(h, l, c, n=N_ATR),
+         lambda: pandas_atr(h, l, c, N_ATR), N_ATR - 1),
+        ("roc", f"vs pct_change({N})", lambda: roc(c, n=N),
+         lambda: c.pct_change(N), N),
+        ("rsi", f"vs ewm(alpha=1/{N_RSI}) gains and losses",
+         lambda: rsi(c, n=N_RSI), lambda: pandas_rsi(c, N_RSI), N_RSI - 1),
+        ("macd", f"vs ewm({MACD_FAST}) - ewm({MACD_SLOW})",
+         lambda: macd(c, slow=MACD_SLOW, fast=MACD_FAST),
+         lambda: c.ewm(span=MACD_FAST, adjust=False).mean()
+         - c.ewm(span=MACD_SLOW, adjust=False).mean(), 0),
     ]
 
 
@@ -156,22 +160,40 @@ def unwrapped_sma(close):
     return lambda: sma.__wrapped__(arr, n=N)
 
 
-def machine():
-    cpu = platform.processor() or platform.machine()
+def cpu_name():
     try:
         with open("/proc/cpuinfo") as f:
-            cpu = next(
+            return next(
                 line.split(":", 1)[1].strip()
                 for line in f
                 if line.startswith("model name")
             )
     except (OSError, StopIteration):
-        pass
+        return platform.processor() or platform.machine()
+
+
+def versions():
     return (
-        f"{cpu}, {platform.system()} {platform.release()}; "
         f"Python {platform.python_version()}, pandas {pd.__version__}, "
-        f"numpy {np.__version__}, matplotlib {matplotlib.__version__}"
+        f"numpy {np.__version__}"
     )
+
+
+def machine():
+    return (
+        f"{cpu_name()}, {platform.system()} {platform.release()}; "
+        f"{versions()}, matplotlib {matplotlib.__version__}"
+    )
+
+
+def write_charts(directory, slug, title, results, repeat):
+    os.makedirs(directory, exist_ok=True)
+    repeats = f"{repeat} timeit repeat{'' if repeat == 1 else 's'}"
+    footer = f"Median of {repeats} · {versions()} · {cpu_name()}"
+    for theme in charts.THEMES:
+        path = os.path.join(directory, f"{slug}-{theme}.svg")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(charts.render(title, results, footer, fmt, theme))
 
 
 def main():
@@ -180,31 +202,41 @@ def main():
                         help="rows in the synthetic series (default 1000000)")
     parser.add_argument("--repeat", type=int, default=7,
                         help="timeit repeats per measurement (default 7)")
+    parser.add_argument("--charts", metavar="DIR",
+                        help="also write <dataset>-light.svg and "
+                             "<dataset>-dark.svg bar charts to DIR")
     args = parser.parse_args()
 
+    btc = load_btc()
     datasets = [
-        (f"btc.csv ({len(load_btc()):,} rows)", load_btc()),
-        (f"synthetic ({args.rows:,} rows)", synthetic(args.rows)),
+        ("btc", "btc.csv", btc),
+        ("synthetic", "synthetic", synthetic(args.rows)),
     ]
 
     print(machine())
-    for label, df in datasets:
+    for slug, name, df in datasets:
+        label = f"{name} ({len(df):,} rows)"
         print()
         print(f"{label}, median time per call:")
         print()
         print("| function | TAcharts | pandas | TAcharts / pandas |")
         print("|---|---:|---:|---:|")
-        for name, ta_fn, pd_fn, start in cases(df):
-            check(name, ta_fn, pd_fn, start)
+        results = []
+        for fn_name, description, ta_fn, pd_fn, start in cases(df):
+            check(fn_name, ta_fn, pd_fn, start)
             ta_t = median_time(ta_fn, args.repeat)
             pd_t = median_time(pd_fn, args.repeat)
-            print(f"| {name} | {fmt(ta_t)} | {fmt(pd_t)} | {ta_t / pd_t:.2f}x |")
+            results.append((fn_name, description, ta_t, pd_t))
+            print(f"| {fn_name} | {fmt(ta_t)} | {fmt(pd_t)} | {ta_t / pd_t:.2f}x |")
+        if args.charts:
+            write_charts(args.charts, slug, f"{name} · {len(df):,} rows",
+                         results, args.repeat)
 
     print()
     print("Wrapper overhead on `close` as a pd.Series, median time per call:")
     print()
     print("| call |"
-          + "".join(f" {label} |" for label, _ in datasets))
+          + "".join(f" {name} ({len(df):,} rows) |" for _, name, df in datasets))
     print("|---|" + "---:|" * len(datasets))
     via_series_wrapper = pd_series_to_np_array(identity)
     via_args_to_dtype = args_to_dtype(np.array)(identity)
@@ -219,7 +251,7 @@ def main():
     for name, make in wrapper_rows:
         print(f"| {name} |" + "".join(
             f" {fmt(median_time(make(df['close']), args.repeat))} |"
-            for _, df in datasets))
+            for _, _, df in datasets))
 
 
 if __name__ == "__main__":
