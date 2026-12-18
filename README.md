@@ -6,6 +6,8 @@
 [![PyPI](https://img.shields.io/pypi/v/ta-indicators)](https://pypi.org/project/ta-indicators/)
 [![Python versions](https://img.shields.io/pypi/pyversions/ta-indicators)](https://pypi.org/project/ta-indicators/)
 [![License: MIT](https://img.shields.io/github/license/pegahcarter/TAcharts)](https://github.com/pegahcarter/TAcharts/blob/master/LICENSE)
+[![Stars](https://img.shields.io/github/stars/pegahcarter/TAcharts?style=flat)](https://github.com/pegahcarter/TAcharts/stargazers)
+[![Forks](https://img.shields.io/github/forks/pegahcarter/TAcharts?style=flat)](https://github.com/pegahcarter/TAcharts/network/members)
 
 This repository provides technical tools to analyze OHLCV data, along with several
 TA chart functionalities.  Most indicator functions are written in numpy; `sdev` calls
