@@ -1,7 +1,7 @@
 # Contributing to TA-Indicators
 
 Bug reports, fixes and new indicators are welcome. Open an
-[issue](https://github.com/pegahcarter/TAcharts/issues) first for anything larger than
+[issue](https://github.com/pegahcarter/ta-indicators/issues) first for anything larger than
 a small fix, so the approach can be agreed before you write it. Contributions are
 licensed under the project's [MIT license](LICENSE).
 
@@ -10,8 +10,8 @@ licensed under the project's [MIT license](LICENSE).
 TA-Indicators supports Python 3.9 and later.
 
 ```bash
-git clone https://github.com/pegahcarter/TAcharts.git
-cd TAcharts
+git clone https://github.com/pegahcarter/ta-indicators.git
+cd ta-indicators
 pip install -r requirements.txt
 ```
 

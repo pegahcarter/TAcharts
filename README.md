@@ -2,12 +2,12 @@
 ### By: Carter Carlson
 ##### Contributors: [@juanfrcaliz](https://github.com/juanfrcaliz), [@rnarciso](https://github.com/rnarciso), [@t3ch9](https://github.com/t3ch9)
 
-[![tests](https://github.com/pegahcarter/TAcharts/actions/workflows/tests.yml/badge.svg)](https://github.com/pegahcarter/TAcharts/actions/workflows/tests.yml)
+[![tests](https://github.com/pegahcarter/ta-indicators/actions/workflows/tests.yml/badge.svg)](https://github.com/pegahcarter/ta-indicators/actions/workflows/tests.yml)
 [![PyPI](https://img.shields.io/pypi/v/ta-indicators)](https://pypi.org/project/ta-indicators/)
 [![Python versions](https://img.shields.io/pypi/pyversions/ta-indicators)](https://pypi.org/project/ta-indicators/)
-[![License: MIT](https://img.shields.io/github/license/pegahcarter/TAcharts)](https://github.com/pegahcarter/TAcharts/blob/master/LICENSE)
-[![Stars](https://img.shields.io/github/stars/pegahcarter/TAcharts?style=flat)](https://github.com/pegahcarter/TAcharts/stargazers)
-[![Forks](https://img.shields.io/github/forks/pegahcarter/TAcharts?style=flat)](https://github.com/pegahcarter/TAcharts/network/members)
+[![License: MIT](https://img.shields.io/github/license/pegahcarter/ta-indicators)](https://github.com/pegahcarter/ta-indicators/blob/master/LICENSE)
+[![Stars](https://img.shields.io/github/stars/pegahcarter/ta-indicators?style=flat)](https://github.com/pegahcarter/ta-indicators/stargazers)
+[![Forks](https://img.shields.io/github/forks/pegahcarter/ta-indicators?style=flat)](https://github.com/pegahcarter/ta-indicators/network/members)
 
 This repository provides technical tools to analyze OHLCV data, along with several
 TA chart functionalities.  Most indicator functions are written in numpy; `sdev` calls
@@ -129,7 +129,7 @@ b.build(n=20, ndev=2)
 b.plot()
 ```
 
-![bollinger](https://raw.githubusercontent.com/pegahcarter/TAcharts/master/img/bollinger.PNG)
+![bollinger](https://raw.githubusercontent.com/pegahcarter/ta-indicators/master/img/bollinger.PNG)
 
 #### Ichimoku
 ```python
@@ -141,7 +141,7 @@ i.build(20, 60, 120, 30)
 i.plot()
 ```
 
-![ichimoku](https://raw.githubusercontent.com/pegahcarter/TAcharts/master/img/ichimoku.PNG)
+![ichimoku](https://raw.githubusercontent.com/pegahcarter/ta-indicators/master/img/ichimoku.PNG)
 
 
 #### Renko
@@ -155,7 +155,7 @@ r.build()
 r.plot()
 ```
 
-![renko](https://raw.githubusercontent.com/pegahcarter/TAcharts/master/img/renko.PNG)
+![renko](https://raw.githubusercontent.com/pegahcarter/ta-indicators/master/img/renko.PNG)
 
 ---
 
@@ -217,13 +217,13 @@ Ultra 7 355 on Linux 7.0 with Python 3.14.4, pandas 3.1.2, numpy 2.5.5 and matpl
 3.11.2. In each row the longer bar is the slower call.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/pegahcarter/TAcharts/master/benchmarks/img/btc-dark.svg">
-  <img alt="ta_indicators vs pandas on btc.csv (7,940 rows), median time per call" src="https://raw.githubusercontent.com/pegahcarter/TAcharts/master/benchmarks/img/btc-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/pegahcarter/ta-indicators/master/benchmarks/img/btc-dark.svg">
+  <img alt="ta_indicators vs pandas on btc.csv (7,940 rows), median time per call" src="https://raw.githubusercontent.com/pegahcarter/ta-indicators/master/benchmarks/img/btc-light.svg">
 </picture>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/pegahcarter/TAcharts/master/benchmarks/img/synthetic-dark.svg">
-  <img alt="ta_indicators vs pandas on a 1,000,000-row synthetic series, median time per call" src="https://raw.githubusercontent.com/pegahcarter/TAcharts/master/benchmarks/img/synthetic-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/pegahcarter/ta-indicators/master/benchmarks/img/synthetic-dark.svg">
+  <img alt="ta_indicators vs pandas on a 1,000,000-row synthetic series, median time per call" src="https://raw.githubusercontent.com/pegahcarter/ta-indicators/master/benchmarks/img/synthetic-light.svg">
 </picture>
 
 <details>

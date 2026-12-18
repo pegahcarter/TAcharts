@@ -10,7 +10,7 @@ Changes since 0.0.29, the last release published on PyPI, as `TAcharts`.
   (or, for `cmf`, a DataFrame), and an `np.ndarray` otherwise. `cmf`, `double_smooth`,
   `ema`, `macd`, `rsi`, `sdev` and `tsi` returned arrays for a Series, and
   `td_sequential` returned a list for an array
-  ([#46](https://github.com/pegahcarter/TAcharts/issues/46)). Code that indexes the
+  ([#46](https://github.com/pegahcarter/ta-indicators/issues/46)). Code that indexes the
   result by position, such as `ema(close)[0]`, needs `.iloc` or `.to_numpy()` when the
   input is a Series with a non-default index.
 * `fill_values` no longer takes the undefined `end` argument and keeps the last average.
@@ -43,7 +43,7 @@ Changes since 0.0.29, the last release published on PyPI, as `TAcharts`.
 * `group_candles` takes `close` from the last candle of each group and keeps the final
   full group. It read the first candle of the next group and dropped the last group, so
   charts built with `interval` had the wrong close
-  ([#43](https://github.com/pegahcarter/TAcharts/issues/43)).
+  ([#43](https://github.com/pegahcarter/ta-indicators/issues/43)).
 * `roc` divides the n-period change, not the n-th order difference.
 * `rolling` keeps the first full window of a rolling sum, and `rolling` and `rsi`
   return floats for integer input.
@@ -73,7 +73,7 @@ Changes since 0.0.29, the last release published on PyPI, as `TAcharts`.
   moved from `setup.py` to `pyproject.toml`, which requires setuptools 77 or later.
 * The `ref` directory of third-party reference code is removed.
 * The package is marked Production/Stable. The author is Carter Carlson, and the URL
-  and README images point at `pegahcarter/TAcharts`.
+  and README images point at `pegahcarter/ta-indicators`, the renamed repository.
 * Dependency floors are set to versions with Python 3.9 wheels, and CI runs the tests on
   Python 3.9 to 3.15 and builds the package.
 * Publishing a GitHub release uploads it to PyPI through trusted publishing.

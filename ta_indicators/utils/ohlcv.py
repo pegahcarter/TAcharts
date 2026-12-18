@@ -7,7 +7,7 @@ from typing import Optional, Sequence
 
 import pandas as pd
 
-DOWNLOAD_URL = "https://raw.githubusercontent.com/pegahcarter/TAcharts/master/ohlcv"
+DOWNLOAD_URL = "https://raw.githubusercontent.com/pegahcarter/ta-indicators/master/ohlcv"
 COINS = ["btc", "eth", "ethusd", "xrp", "ltc", "eos", "ada"]
 # A user cache directory, since the installed package directory may be read-only
 BASEPATH = os.path.join(
