@@ -64,7 +64,7 @@ Changes since 0.0.29, the last release published on PyPI as `TAcharts`.
 
 ### Packaging
 
-* The package is published on PyPI as `ta-charts`, and is still imported as `TAcharts`.
+* The package is published on PyPI as `ta-indicators`, and is still imported as `TAcharts`.
   `pip uninstall TAcharts` before installing it, because both install the same module.
 * Relicensed under MIT. The repository held the GPLv3 text while the package metadata
   and PyPI declared MIT. The license is an SPDX expression, and the package metadata

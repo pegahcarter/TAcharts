@@ -3,8 +3,8 @@
 ##### Contributors: [@juanfrcaliz](https://github.com/juanfrcaliz), [@rnarciso](https://github.com/rnarciso), [@t3ch9](https://github.com/t3ch9)
 
 [![tests](https://github.com/pegahcarter/TAcharts/actions/workflows/tests.yml/badge.svg)](https://github.com/pegahcarter/TAcharts/actions/workflows/tests.yml)
-[![PyPI](https://img.shields.io/pypi/v/ta-charts)](https://pypi.org/project/ta-charts/)
-[![Python versions](https://img.shields.io/pypi/pyversions/ta-charts)](https://pypi.org/project/ta-charts/)
+[![PyPI](https://img.shields.io/pypi/v/ta-indicators)](https://pypi.org/project/ta-indicators/)
+[![Python versions](https://img.shields.io/pypi/pyversions/ta-indicators)](https://pypi.org/project/ta-indicators/)
 [![License: MIT](https://img.shields.io/github/license/pegahcarter/TAcharts)](https://github.com/pegahcarter/TAcharts/blob/master/LICENSE)
 
 This repository provides technical tools to analyze OHLCV data, along with several
@@ -16,9 +16,9 @@ the bundled data, and all but `sdev` at 1,000,000 rows, where `sdev` matches pan
 
 ### Install
 ```bash
-pip install ta-charts
+pip install ta-indicators
 ```
-The package is `ta-charts` on PyPI and is imported as `TAcharts`. It needs Python 3.9 or later and installs
+The package is `ta-indicators` on PyPI and is imported as `TAcharts`. It needs Python 3.9 or later and installs
 pandas, numpy and matplotlib with it. Releases before 1.0.0 were published as `TAcharts`: run
 `pip uninstall TAcharts` first, because both packages install the same `TAcharts` module.
 

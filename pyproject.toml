@@ -4,7 +4,7 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "ta-charts"
+name = "ta-indicators"
 version = "1.0.0"
 description = "TA Charting tool"
 readme = "README.md"
