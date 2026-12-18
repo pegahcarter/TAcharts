@@ -79,7 +79,7 @@ Timings vary from run to run, so say which rows moved between runs, as the READM
 
 ## Releasing
 
-Releases are uploaded to PyPI by `.github/workflows/publish.yml` through
+Releases are uploaded to PyPI as `ta-charts` by `.github/workflows/publish.yml` through
 [trusted publishing](https://docs.pypi.org/trusted-publishers/), so there is no API token.
 
 1. Set `version` in `pyproject.toml` and rename `Unreleased` in `CHANGELOG.md` to that
