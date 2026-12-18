@@ -4,8 +4,8 @@ from __future__ import absolute_import, annotations, division, print_function, u
 
 from typing import Optional
 
-from TAcharts._typing import Array
-from TAcharts.wrappers import pd_series_to_np_array
+from ta_indicators._typing import Array
+from ta_indicators.wrappers import pd_series_to_np_array
 
 import numpy as np
 
@@ -27,7 +27,7 @@ def apply_across(*args: Array, fn: Optional[str] = None) -> Array:
         ValueError: No list is given, or ``fn`` is not.
 
     Example:
-        >>> from TAcharts.utils import apply_across
+        >>> from ta_indicators.utils import apply_across
         >>> apply_across([1, 2, 3], [3, 2, 1], fn="mean").tolist()
         [2.0, 2.0, 2.0]
     """

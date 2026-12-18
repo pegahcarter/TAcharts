@@ -2,7 +2,7 @@
 # -*- coding: utf-8; py-indent-offset:4 -*-
 from __future__ import absolute_import, annotations, division, print_function, unicode_literals
 
-from TAcharts.wrappers import args_to_dtype, series_in_series_out
+from ta_indicators.wrappers import args_to_dtype, series_in_series_out
 
 from .rolling import rolling
 
@@ -31,7 +31,7 @@ def cmf(df: pd.DataFrame, n: int = 2) -> pd.Series:
 
     Example:
         >>> import pandas as pd
-        >>> from TAcharts.indicators import cmf
+        >>> from ta_indicators.indicators import cmf
         >>> df = pd.DataFrame({
         ...     "high": [2.0, 3.0, 5.0, 4.0], "low": [0.0, 1.0, 3.0, 2.0],
         ...     "close": [1.8, 2.2, 4.8, 2.0], "volume": [1.0, 2.0, 3.0, 4.0]})

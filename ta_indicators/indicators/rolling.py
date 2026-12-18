@@ -3,9 +3,9 @@
 from __future__ import absolute_import, annotations, division, print_function, unicode_literals
 
 from typing import Literal, Optional
-from TAcharts._typing import Array
+from ta_indicators._typing import Array
 
-from TAcharts.wrappers import pd_series_to_np_array
+from ta_indicators.wrappers import pd_series_to_np_array
 
 import numpy as np
 
@@ -36,7 +36,7 @@ def rolling(
 
     Example:
         >>> import pandas as pd
-        >>> from TAcharts.indicators import rolling
+        >>> from ta_indicators.indicators import rolling
         >>> s = pd.Series([1.0, 2.0, 4.0, 3.0, 5.0, 8.0])
         >>> rolling(s, n=3, fn="max").tolist()
         [0.0, 0.0, 4.0, 4.0, 5.0, 8.0]

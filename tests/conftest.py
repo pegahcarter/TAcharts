@@ -8,7 +8,7 @@ import matplotlib.pyplot as plt
 import pandas as pd
 import pytest
 
-from TAcharts.utils import ohlcv
+from ta_indicators.utils import ohlcv
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 

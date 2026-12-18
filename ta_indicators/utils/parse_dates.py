@@ -30,7 +30,7 @@ def parse_dates(dates):  # type: ignore[no-untyped-def]
         are parsed by ``pandas.to_datetime``.
 
     Example:
-        >>> from TAcharts.utils import parse_dates
+        >>> from ta_indicators.utils import parse_dates
         >>> parse_dates(["2019:01:01 00:00:00"])[0].isoformat()
         '2019-01-01T00:00:00'
     """

@@ -2,9 +2,9 @@
 # -*- coding: utf-8; py-indent-offset:4 -*-
 from __future__ import absolute_import, annotations, division, print_function, unicode_literals
 
-from TAcharts._typing import Array
+from ta_indicators._typing import Array
 
-from TAcharts.wrappers import series_in_series_out
+from ta_indicators.wrappers import series_in_series_out
 
 from .ema import ema_values
 
@@ -24,7 +24,7 @@ def macd(src: Array, slow: int = 25, fast: int = 13) -> Array:
 
     Example:
         >>> import pandas as pd
-        >>> from TAcharts.indicators import macd
+        >>> from ta_indicators.indicators import macd
         >>> s = pd.Series([1.0, 2.0, 4.0, 3.0, 5.0, 8.0])
         >>> macd(s, slow=4, fast=2).round(4).tolist()
         [0.0, 0.2667, 0.7822, 0.4101, 0.7596, 1.427]

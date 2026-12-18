@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from TAcharts.indicators.ema import ema
+from ta_indicators.indicators.ema import ema
 
 
 def pandas_ema(src, n):
@@ -80,8 +80,8 @@ def test_window_must_be_positive():
 
 
 def test_macd_and_double_smooth_take_lists_arrays_and_series():
-    from TAcharts.indicators.double_smooth import double_smooth
-    from TAcharts.indicators.macd import macd
+    from ta_indicators.indicators.double_smooth import double_smooth
+    from ta_indicators.indicators.macd import macd
 
     src = [1.0, 4.0, 2.0, 8.0, 5.0, 7.0]
     for fn in (macd, double_smooth):

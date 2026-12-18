@@ -1,10 +1,10 @@
-# TAcharts 1.0.0
+# TA-Indicators 1.0.0
 ### By: Carter Carlson
 ##### Contributors: [@juanfrcaliz](https://github.com/juanfrcaliz), [@rnarciso](https://github.com/rnarciso), [@t3ch9](https://github.com/t3ch9)
 
 [![tests](https://github.com/pegahcarter/TAcharts/actions/workflows/tests.yml/badge.svg)](https://github.com/pegahcarter/TAcharts/actions/workflows/tests.yml)
-[![PyPI](https://img.shields.io/pypi/v/TAcharts)](https://pypi.org/project/TAcharts/)
-[![Python versions](https://img.shields.io/pypi/pyversions/TAcharts)](https://pypi.org/project/TAcharts/)
+[![PyPI](https://img.shields.io/pypi/v/ta-indicators)](https://pypi.org/project/ta-indicators/)
+[![Python versions](https://img.shields.io/pypi/pyversions/ta-indicators)](https://pypi.org/project/ta-indicators/)
 [![License: MIT](https://img.shields.io/github/license/pegahcarter/TAcharts)](https://github.com/pegahcarter/TAcharts/blob/master/LICENSE)
 
 This repository provides technical tools to analyze OHLCV data, along with several
@@ -16,14 +16,15 @@ the bundled data, and all but `sdev` at 1,000,000 rows, where `sdev` matches pan
 
 ### Install
 ```bash
-pip install TAcharts
+pip install ta-indicators
 ```
-TAcharts needs Python 3.9 or later and installs pandas, numpy and matplotlib with it.
+The package is `ta-indicators` on PyPI and is imported as `ta_indicators`. It needs Python 3.9 or later and installs
+pandas, numpy and matplotlib with it. Releases before 1.0.0 were published as `TAcharts` and imported as `TAcharts`.
 
 ### Quick start
 ```python
-from TAcharts.utils.ohlcv import OHLCV
-from TAcharts.indicators import sma, rsi, macd
+from ta_indicators.utils.ohlcv import OHLCV
+from ta_indicators.indicators import sma, rsi, macd
 
 df = OHLCV().btc  # 1-hour BTC candles, downloaded on first use
 
@@ -96,11 +97,11 @@ that many candles into one.
 
 ### How it works
 #### Create your DataFrame
-`OHLCV` downloads the sample CSVs on first use and caches them in `~/.cache/TAcharts/ohlcv` (or `$XDG_CACHE_HOME/TAcharts/ohlcv`).
+`OHLCV` downloads the sample CSVs on first use and caches them in `~/.cache/ta_indicators/ohlcv` (or `$XDG_CACHE_HOME/ta_indicators/ohlcv`).
 
 ```python
 # NOTE: we are using 1-hour BTC OHLCV data from 2019:01:01 00:00:00 to 2019:11:28 23:00:00
-from TAcharts.utils.ohlcv import OHLCV
+from ta_indicators.utils.ohlcv import OHLCV
 
 df = OHLCV().btc
 
@@ -118,7 +119,7 @@ df.head()
 
 #### Bollinger Bands
 ```python
-from TAcharts.indicators.bollinger import Bollinger
+from ta_indicators.indicators.bollinger import Bollinger
 
 b = Bollinger(df)
 b.build(n=20, ndev=2)
@@ -130,7 +131,7 @@ b.plot()
 
 #### Ichimoku
 ```python
-from TAcharts.indicators.ichimoku import Ichimoku
+from ta_indicators.indicators.ichimoku import Ichimoku
 
 i = Ichimoku(df)
 i.build(20, 60, 120, 30)
@@ -143,7 +144,7 @@ i.plot()
 
 #### Renko
 ```python
-from TAcharts.indicators.renko import Renko
+from ta_indicators.indicators.renko import Renko
 
 r = Renko(df)
 r.set_brick_size(auto=True, atr_interval=2)
@@ -161,7 +162,7 @@ r.plot()
   data type.  Later positional arguments, such as window lengths, are left as they are.
 
   ```python
-  from TAcharts.wrappers import args_to_dtype
+  from ta_indicators.wrappers import args_to_dtype
 
   # Example: `src` is converted to a list
   @args_to_dtype(list)
@@ -172,7 +173,7 @@ r.plot()
 * `@pd_series_to_np_array`: Convert each `pd.Series` argument to an `np.array`, with `NaN` filled as `0`.  If the first argument is a `pd.Series` and the result has one value per row, the result is returned as a `pd.Series` on the same index.  A numeric Series without `NaN` is passed without a copy, so the function must not write into the array.  On an identity function, whose result the wrapper has to copy because it is the input, a call costs about 10 µs on a 7,940-row series, against 4 µs for `@args_to_dtype(np.array)` (see [Benchmarks](#benchmarks)).
 
   ```python
-  from TAcharts.wrappers import pd_series_to_np_array
+  from ta_indicators.wrappers import pd_series_to_np_array
 
   # Example: `high`, `low`, and `close` are all converted into `np.array` data types
   @pd_series_to_np_array
@@ -187,7 +188,7 @@ r.plot()
   `tsi` and `cmf` use it.
 
   ```python
-  from TAcharts.wrappers import series_in_series_out
+  from ta_indicators.wrappers import series_in_series_out
 
   # Example: `ema(series)` is a `pd.Series` on the index of `series`
   @series_in_series_out
@@ -215,20 +216,20 @@ Ultra 7 355 on Linux 7.0 with Python 3.14.4, pandas 3.1.2, numpy 2.5.5 and matpl
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/pegahcarter/TAcharts/master/benchmarks/img/btc-dark.svg">
-  <img alt="TAcharts vs pandas on btc.csv (7,940 rows), median time per call" src="https://raw.githubusercontent.com/pegahcarter/TAcharts/master/benchmarks/img/btc-light.svg">
+  <img alt="ta_indicators vs pandas on btc.csv (7,940 rows), median time per call" src="https://raw.githubusercontent.com/pegahcarter/TAcharts/master/benchmarks/img/btc-light.svg">
 </picture>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/pegahcarter/TAcharts/master/benchmarks/img/synthetic-dark.svg">
-  <img alt="TAcharts vs pandas on a 1,000,000-row synthetic series, median time per call" src="https://raw.githubusercontent.com/pegahcarter/TAcharts/master/benchmarks/img/synthetic-light.svg">
+  <img alt="ta_indicators vs pandas on a 1,000,000-row synthetic series, median time per call" src="https://raw.githubusercontent.com/pegahcarter/TAcharts/master/benchmarks/img/synthetic-light.svg">
 </picture>
 
 <details>
-<summary>Exact times (a ratio below 1 means TAcharts is faster)</summary>
+<summary>Exact times (a ratio below 1 means ta_indicators is faster)</summary>
 
 btc.csv (7,940 rows), median time per call:
 
-| function | TAcharts | pandas | TAcharts / pandas |
+| function | ta_indicators | pandas | ta_indicators / pandas |
 |---|---:|---:|---:|
 | sma | 39.7 µs | 77.6 µs | 0.51x |
 | rolling sum | 36.5 µs | 77.3 µs | 0.47x |
@@ -244,7 +245,7 @@ btc.csv (7,940 rows), median time per call:
 
 1,000,000 rows, median time per call:
 
-| function | TAcharts | pandas | TAcharts / pandas |
+| function | ta_indicators | pandas | ta_indicators / pandas |
 |---|---:|---:|---:|
 | sma | 7.31 ms | 9.65 ms | 0.76x |
 | rolling sum | 6.78 ms | 9.54 ms | 0.71x |

@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 
-from TAcharts.indicators import td_sequential
+from ta_indicators.indicators import td_sequential
 
 
 def test_one_value_per_input_row():

@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 
-from TAcharts.utils import crossover
+from ta_indicators.utils import crossover
 
 
 def test_indices_are_where_the_order_of_the_lines_flips():

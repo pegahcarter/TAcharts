@@ -2,8 +2,8 @@
 # -*- coding: utf-8; py-indent-offset:4 -*-
 from __future__ import absolute_import, annotations, division, print_function, unicode_literals
 
-from TAcharts._typing import Array
-from TAcharts.wrappers import pd_series_to_np_array
+from ta_indicators._typing import Array
+from ta_indicators.wrappers import pd_series_to_np_array
 
 import numpy as np
 
@@ -22,7 +22,7 @@ def crossover(x1: Array, x2: Array) -> np.ndarray:
 
     Example:
         >>> import numpy as np
-        >>> from TAcharts.utils import crossover
+        >>> from ta_indicators.utils import crossover
         >>> crossover(np.array([1.0, 3.0, 1.0, 3.0]), np.array([2.0, 2.0, 2.0, 2.0])).tolist()
         [1, 2, 3]
     """

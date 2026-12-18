@@ -4,7 +4,7 @@ from __future__ import absolute_import, annotations, division, print_function, u
 
 from typing import Dict, List, Optional, Sequence
 
-from TAcharts.utils.load_df import load_df
+from ta_indicators.utils.load_df import load_df
 
 from .atr import atr
 
@@ -31,7 +31,7 @@ class Renko:
             and no ``filename``, the bundled 1-hour BTC data is used.
 
     Example:
-        >>> from TAcharts.indicators import Renko
+        >>> from ta_indicators.indicators import Renko
         >>> r = Renko()  # doctest: +SKIP
         >>> r.set_brick_size(auto=True, atr_interval=2)  # doctest: +SKIP
         >>> r.build()  # doctest: +SKIP

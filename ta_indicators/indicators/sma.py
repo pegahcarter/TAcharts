@@ -2,9 +2,9 @@
 # -*- coding: utf-8; py-indent-offset:4 -*-
 from __future__ import absolute_import, annotations, division, print_function, unicode_literals
 
-from TAcharts._typing import Array
+from ta_indicators._typing import Array
 
-from TAcharts.wrappers import pd_series_to_np_array
+from ta_indicators.wrappers import pd_series_to_np_array
 
 from .rolling import rolling
 
@@ -24,7 +24,7 @@ def sma(src: Array, n: int = 2) -> Array:
 
     Example:
         >>> import pandas as pd
-        >>> from TAcharts.indicators import sma
+        >>> from ta_indicators.indicators import sma
         >>> s = pd.Series([1.0, 2.0, 4.0, 3.0, 5.0, 8.0])
         >>> sma(s, n=3).round(4).tolist()
         [0.0, 0.0, 2.3333, 3.0, 4.0, 5.3333]

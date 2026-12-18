@@ -1,6 +1,6 @@
 import pandas as pd
 
-from TAcharts.utils import fill_values
+from ta_indicators.utils import fill_values
 
 
 def test_interval_samples_per_gap_then_last_average():

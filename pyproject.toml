@@ -4,7 +4,7 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "TAcharts"
+name = "ta-indicators"
 version = "1.0.0"
 description = "TA Charting tool"
 readme = "README.md"
@@ -24,7 +24,7 @@ keywords = [
   "ohlcv",
 ]
 requires-python = ">=3.9"
-# pandas 1.3 imports pkg_resources when TAcharts registers its matplotlib
+# pandas 1.3 imports pkg_resources when ta_indicators registers its matplotlib
 # converters, and setuptools 82 no longer ships pkg_resources. numpy 1.19.3
 # and matplotlib 3.3.3 are the oldest releases with Python 3.9 wheels.
 dependencies = [
@@ -55,11 +55,11 @@ test = ["pytest>=7.0.0", "tomli>=1.1.0; python_version<'3.11'"]
 typing = ["mypy", "pandas-stubs"]
 
 [tool.setuptools.packages.find]
-include = ["TAcharts*"]
+include = ["ta_indicators*"]
 
 [tool.setuptools.package-data]
-TAcharts = ["py.typed"]
+ta_indicators = ["py.typed"]
 
 [tool.mypy]
-files = ["TAcharts", "tests/typing_usage.py"]
+files = ["ta_indicators", "tests/typing_usage.py"]
 ignore_missing_imports = true

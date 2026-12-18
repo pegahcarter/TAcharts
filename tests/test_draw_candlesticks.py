@@ -1,7 +1,7 @@
 import matplotlib.pyplot as plt
 import pandas as pd
 
-from TAcharts.utils import draw_candlesticks
+from ta_indicators.utils import draw_candlesticks
 
 
 def frame():

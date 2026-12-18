@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.0.0
+
+Changes since 0.0.29, the last release published on PyPI, as `TAcharts`.
 
 ### Breaking
 
@@ -11,13 +13,19 @@
   ([#46](https://github.com/pegahcarter/TAcharts/issues/46)). Code that indexes the
   result by position, such as `ema(close)[0]`, needs `.iloc` or `.to_numpy()` when the
   input is a Series with a non-default index.
-* New `series_in_series_out` wrapper, which does this without filling `NaN`.
-* `ema` on a Series builds its result Series, which takes about 17 µs: on `btc.csv` it is now
-  1.05x the time of pandas instead of 0.88x, and 3.3x faster at 1,000,000 rows. The README
-  benchmarks and charts are from a new run.
+* `fill_values` no longer takes the undefined `end` argument and keeps the last average.
+* `args_to_dtype` converts only the first positional argument (the data). Later
+  positional arguments, such as window lengths, are left as they are.
+* `pd_series_to_np_array` converts each `pd.Series` argument on its own.
+* `apply_across` raises `ValueError` when it gets no lists.
+* `OHLCV` downloads the sample CSVs on first use and caches them in
+  `~/.cache/ta_indicators/ohlcv` (or `$XDG_CACHE_HOME/ta_indicators/ohlcv`). `Renko` and the
+  other charts load their default data through it.
+* `area_between` returns the unsigned area and splits segments at crossings.
 
 ### Added
 
+* `series_in_series_out` wrapper, which returns a Series for a Series without filling `NaN`.
 * Type hints for the public API and a `py.typed` marker. An indicator is typed to return
   the kind of array it is given, a Series for a Series and an ndarray for an ndarray,
   and mypy runs in CI.
@@ -29,22 +37,6 @@
 * `Renko.set_brick_size` raises `ValueError` when it has no brick size, which is when
   `auto=False` and no `brick_size` is given. It used to store `None`, and `build`
   failed later.
-
-## 1.0.0
-
-Changes since 0.0.29, the last release on PyPI.
-
-### Breaking
-
-* `fill_values` no longer takes the undefined `end` argument and keeps the last average.
-* `args_to_dtype` converts only the first positional argument (the data). Later
-  positional arguments, such as window lengths, are left as they are.
-* `pd_series_to_np_array` converts each `pd.Series` argument on its own.
-* `apply_across` raises `ValueError` when it gets no lists.
-* `OHLCV` downloads the sample CSVs on first use and caches them in
-  `~/.cache/TAcharts/ohlcv` (or `$XDG_CACHE_HOME/TAcharts/ohlcv`). `Renko` and the
-  other charts load their default data through it.
-* `area_between` returns the unsigned area and splits segments at crossings.
 
 ### Fixed
 
@@ -65,11 +57,17 @@ Changes since 0.0.29, the last release on PyPI.
 ### Performance
 
 * `rolling`, `sma`, `ema`, `rsi`, `roc`, `macd` and `atr` are computed in numpy and are
-  faster than their pandas equivalents. `sdev` still calls pandas. See the README
+  faster than their pandas equivalents, except `ema` on a short Series, where building
+  the result Series takes about 17 µs: on `btc.csv` it takes 1.05x the time of pandas,
+  and it is 3.3x faster at 1,000,000 rows. `sdev` still calls pandas. See the README
   benchmarks.
 
 ### Packaging
 
+* The package is published on PyPI as `ta-indicators` and imported as `ta_indicators`. Releases
+  before 1.0.0 were published as `TAcharts` and imported as `TAcharts`, so imports need
+  changing: `from TAcharts.indicators import sma` becomes
+  `from ta_indicators.indicators import sma`.
 * Relicensed under MIT. The repository held the GPLv3 text while the package metadata
   and PyPI declared MIT. The license is an SPDX expression, and the package metadata
   moved from `setup.py` to `pyproject.toml`, which requires setuptools 77 or later.
@@ -78,3 +76,4 @@ Changes since 0.0.29, the last release on PyPI.
   and README images point at `pegahcarter/TAcharts`.
 * Dependency floors are set to versions with Python 3.9 wheels, and CI runs the tests on
   Python 3.9 to 3.15 and builds the package.
+* Publishing a GitHub release uploads it to PyPI through trusted publishing.

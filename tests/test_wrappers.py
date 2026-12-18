@@ -1,10 +1,10 @@
 import numpy as np
 import pandas as pd
 
-from TAcharts.indicators.rolling import rolling
-from TAcharts.indicators.sma import sma
-from TAcharts.utils.crossover import crossover
-from TAcharts.wrappers import pd_series_to_np_array
+from ta_indicators.indicators.rolling import rolling
+from ta_indicators.indicators.sma import sma
+from ta_indicators.utils.crossover import crossover
+from ta_indicators.wrappers import pd_series_to_np_array
 
 
 def test_each_series_argument_is_converted_separately():

@@ -12,7 +12,7 @@ COINS = ["btc", "eth", "ethusd", "xrp", "ltc", "eos", "ada"]
 # A user cache directory, since the installed package directory may be read-only
 BASEPATH = os.path.join(
     os.environ.get("XDG_CACHE_HOME") or os.path.join(os.path.expanduser("~"), ".cache"),
-    "TAcharts",
+    "ta_indicators",
     "ohlcv",
 )
 
@@ -20,8 +20,8 @@ BASEPATH = os.path.join(
 def load_ohlcv(coin: str, usecols: Optional[Sequence[str]] = None) -> pd.DataFrame:
     """Return the 1-hour OHLCV data for ``coin``, downloading it on first use.
 
-    The CSV is cached in ``~/.cache/TAcharts/ohlcv``, or in
-    ``$XDG_CACHE_HOME/TAcharts/ohlcv`` if that variable is set. An interrupted
+    The CSV is cached in ``~/.cache/ta_indicators/ohlcv``, or in
+    ``$XDG_CACHE_HOME/ta_indicators/ohlcv`` if that variable is set. An interrupted
     download is not cached.
 
     Args:
@@ -51,7 +51,7 @@ class OHLCV:
     not cached yet.
 
     Example:
-        >>> from TAcharts.utils.ohlcv import OHLCV
+        >>> from ta_indicators.utils.ohlcv import OHLCV
         >>> df = OHLCV().btc  # doctest: +SKIP
     """
 

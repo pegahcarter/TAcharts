@@ -10,4 +10,4 @@ from .fill_values import fill_values
 from .group_candles import group_candles
 from .intersection import intersection
 from .parse_dates import parse_dates
-from TAcharts.wrappers import *
+from ta_indicators.wrappers import *

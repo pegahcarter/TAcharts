@@ -1,9 +1,9 @@
 import pandas as pd
 import pytest
 
-from TAcharts.indicators.bollinger import Bollinger
-from TAcharts.indicators.ichimoku import Ichimoku
-from TAcharts.indicators.renko import Renko
+from ta_indicators.indicators.bollinger import Bollinger
+from ta_indicators.indicators.ichimoku import Ichimoku
+from ta_indicators.indicators.renko import Renko
 
 CHARTS = pytest.mark.parametrize("chart", [Bollinger, Ichimoku, Renko])
 
