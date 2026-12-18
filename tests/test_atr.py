@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 
-from TAcharts.indicators.atr import atr
+from ta_indicators.indicators.atr import atr
 
 
 def reference_atr(df, n):

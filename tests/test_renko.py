@@ -3,7 +3,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from TAcharts.indicators.renko import Renko
+from ta_indicators.indicators.renko import Renko
 
 from test_atr import reference_atr
 

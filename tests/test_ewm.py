@@ -3,7 +3,7 @@ import math
 import numpy as np
 import pytest
 
-from TAcharts.indicators._ewm import _ewm
+from ta_indicators.indicators._ewm import _ewm
 
 
 def loop_ewm(u, alpha, y0):

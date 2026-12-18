@@ -1,9 +1,9 @@
 import pandas as pd
 
-from TAcharts.indicators.renko import Renko
-from TAcharts.utils import ohlcv
-from TAcharts.utils.demo_df import demo_df
-from TAcharts.utils.ohlcv import OHLCV
+from ta_indicators.indicators.renko import Renko
+from ta_indicators.utils import ohlcv
+from ta_indicators.utils.demo_df import demo_df
+from ta_indicators.utils.ohlcv import OHLCV
 
 
 def test_issue_17_downloads_and_loads_every_coin(cache, btc):

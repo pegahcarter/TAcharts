@@ -1,6 +1,6 @@
 import pandas as pd
 
-from TAcharts.utils.parse_dates import parse_dates
+from ta_indicators.utils.parse_dates import parse_dates
 
 
 def test_bundled_csv_format(btc):

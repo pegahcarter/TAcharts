@@ -1,4 +1,4 @@
-# Contributing to TAcharts
+# Contributing to TA-Indicators
 
 Bug reports, fixes and new indicators are welcome. Open an
 [issue](https://github.com/pegahcarter/TAcharts/issues) first for anything larger than
@@ -7,7 +7,7 @@ licensed under the project's [MIT license](LICENSE).
 
 ## Set up
 
-TAcharts supports Python 3.9 and later.
+TA-Indicators supports Python 3.9 and later.
 
 ```bash
 git clone https://github.com/pegahcarter/TAcharts.git
@@ -36,15 +36,15 @@ and library calls newer than 3.9 and the dependency floors in `pyproject.toml`.
 
 ## Adding or changing an indicator
 
-Indicators live in `TAcharts/indicators`, one function per file, and are re-exported from
-`TAcharts/indicators/__init__.py`. Follow what the existing ones do:
+Indicators live in `ta_indicators/indicators`, one function per file, and are re-exported from
+`ta_indicators/indicators/__init__.py`. Follow what the existing ones do:
 
 * **Return the kind of array you are given.** A `pd.Series` in gives a `pd.Series` on the
   same index, and an array in gives an array. Use `@pd_series_to_np_array` when `NaN`
   should be read as 0, and `@series_in_series_out` when it should pass through
-  unchanged (see `TAcharts/wrappers.py`). The test file `tests/test_return_types.py`
+  unchanged (see `ta_indicators/wrappers.py`). The test file `tests/test_return_types.py`
   checks this for every indicator, so add yours to its table.
-* **Annotate it** with the `Array` type variable from `TAcharts/_typing.py`, and add a
+* **Annotate it** with the `Array` type variable from `ta_indicators/_typing.py`, and add a
   line for it to `tests/typing_usage.py`.
 * **Document it** with a docstring that says what it computes, its arguments, what it
   returns, the values before the first full window, and what it raises. Include a short

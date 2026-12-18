@@ -2,7 +2,7 @@
 # -*- coding: utf-8; py-indent-offset:4 -*-
 from __future__ import absolute_import, annotations, division, print_function, unicode_literals
 
-from TAcharts.wrappers import args_to_dtype
+from ta_indicators.wrappers import args_to_dtype
 
 import pandas as pd
 
@@ -27,7 +27,7 @@ def group_candles(df: pd.DataFrame, n: int = 4) -> pd.DataFrame:
 
     Example:
         >>> import pandas as pd
-        >>> from TAcharts.utils import group_candles
+        >>> from ta_indicators.utils import group_candles
         >>> df = pd.DataFrame({
         ...     "date": ["a", "b", "c", "d"], "open": [1, 2, 3, 4], "high": [2, 3, 4, 5],
         ...     "low": [0, 1, 2, 3], "close": [2, 3, 4, 5], "volume": [1, 1, 1, 1]})

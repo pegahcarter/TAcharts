@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from TAcharts.indicators.roc import roc
+from ta_indicators.indicators.roc import roc
 
 
 @pytest.mark.parametrize("n", [1, 2, 20])

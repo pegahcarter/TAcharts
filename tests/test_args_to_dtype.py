@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from TAcharts.indicators import cmf, double_smooth, ema, macd, rsi, sdev, tsi
+from ta_indicators.indicators import cmf, double_smooth, ema, macd, rsi, sdev, tsi
 
 
 @pytest.mark.parametrize(

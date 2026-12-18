@@ -1,6 +1,6 @@
 import pytest
 
-from TAcharts.utils import intersection
+from ta_indicators.utils import intersection
 
 
 def test_crossing_lines_meet_at_the_expected_point():

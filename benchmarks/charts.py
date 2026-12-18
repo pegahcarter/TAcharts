@@ -1,6 +1,6 @@
 """Render benchmark results as SVG bar charts for the README.
 
-Each row compares one TAcharts call with its pandas equivalent: two bars
+Each row compares one ta_indicators call with its pandas equivalent: two bars
 scaled to the slower of the pair, the time at the end of each bar, and a
 badge with the speed ratio. Text widths are estimated, not measured, since
 an SVG shown through <img> cannot measure text; labels and badges use a
@@ -61,7 +61,7 @@ def badge_text(ta_t, pd_t):
 def render(title, rows, footer, fmt, theme):
     """Return one chart as SVG text.
 
-    rows: (name, description, TAcharts seconds, pandas seconds).
+    rows: (name, description, ta_indicators seconds, pandas seconds).
     """
     c = THEMES[theme]
     inner = WIDTH - 2 * PAD
@@ -78,7 +78,7 @@ def render(title, rows, footer, fmt, theme):
         f'font-size="13" fill="{c["secondary"]}">{escape(title)}</text>'
     )
     legend_x = WIDTH - PAD
-    for label, fill in (("pandas", c["pandas_bar"]), ("TAcharts", "url(#ta)")):
+    for label, fill in (("pandas", c["pandas_bar"]), ("ta_indicators", "url(#ta)")):
         legend_x -= len(label) * 13 * MONO_EM
         out.append(
             f'<text x="{legend_x:.1f}" y="{y + 13.5}" font-family="{MONO}" '
@@ -141,7 +141,7 @@ def render(title, rows, footer, fmt, theme):
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" '
         f'height="{height:.0f}" viewBox="0 0 {WIDTH} {height:.0f}" role="img" '
-        f'aria-label="{escape(title)}: TAcharts vs pandas, median time per call">'
+        f'aria-label="{escape(title)}: ta_indicators vs pandas, median time per call">'
         '<defs><linearGradient id="ta" x1="0" x2="1" y1="0" y2="0">'
         '<stop offset="0" stop-color="#f69220"/>'
         '<stop offset="1" stop-color="#f9ad00"/></linearGradient></defs>'

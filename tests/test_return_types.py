@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from TAcharts.indicators import (
+from ta_indicators.indicators import (
     atr, cmf, double_smooth, ema, macd, mmo, roc, rolling, rsi, sdev, sma,
     td_sequential, tsi,
 )
@@ -109,7 +109,7 @@ def test_result_does_not_share_memory_with_the_input(name, frame):
 
 
 def test_input_that_is_not_one_value_per_row_is_returned_as_given():
-    from TAcharts.wrappers import series_in_series_out
+    from ta_indicators.wrappers import series_in_series_out
 
     fn = series_in_series_out(lambda s: np.array([1.0, 2.0]))
 

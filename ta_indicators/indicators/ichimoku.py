@@ -4,9 +4,9 @@ from __future__ import absolute_import, annotations, division, print_function, u
 
 from typing import Any, Dict, Optional
 
-from TAcharts.utils.load_df import load_df
-from TAcharts.utils.draw_candlesticks import draw_candlesticks
-from TAcharts.utils.parse_dates import parse_dates
+from ta_indicators.utils.load_df import load_df
+from ta_indicators.utils.draw_candlesticks import draw_candlesticks
+from ta_indicators.utils.parse_dates import parse_dates
 
 from .rolling import rolling
 
@@ -31,7 +31,7 @@ class Ichimoku:
             and no ``filename``, the bundled 1-hour BTC data is used.
 
     Example:
-        >>> from TAcharts.indicators import Ichimoku
+        >>> from ta_indicators.indicators import Ichimoku
         >>> i = Ichimoku()  # doctest: +SKIP
         >>> i.build(20, 60, 120, 30)  # doctest: +SKIP
         >>> i.plot()  # doctest: +SKIP

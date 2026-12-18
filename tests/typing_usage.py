@@ -3,12 +3,12 @@ check if the public API stops returning the type it is documented to return."""
 import numpy as np
 import pandas as pd
 
-from TAcharts.indicators import (
+from ta_indicators.indicators import (
     Bollinger, Ichimoku, Renko, atr, cmf, ema, macd, rolling, rsi, sdev, sma,
     td_sequential, tsi,
 )
-from TAcharts.utils import crossover, group_candles, parse_dates
-from TAcharts.utils.ohlcv import OHLCV
+from ta_indicators.utils import crossover, group_candles, parse_dates
+from ta_indicators.utils.ohlcv import OHLCV
 
 df: pd.DataFrame = OHLCV().btc
 series: pd.Series = df["close"]

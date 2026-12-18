@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from TAcharts.utils import area_between
+from ta_indicators.utils import area_between
 
 
 def test_lines_that_do_not_cross_give_the_trapezoid_area():

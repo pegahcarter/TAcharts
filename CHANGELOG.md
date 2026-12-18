@@ -2,7 +2,7 @@
 
 ## 1.0.0
 
-Changes since 0.0.29, the last release published on PyPI as `TAcharts`.
+Changes since 0.0.29, the last release published on PyPI, as `TAcharts`.
 
 ### Breaking
 
@@ -19,7 +19,7 @@ Changes since 0.0.29, the last release published on PyPI as `TAcharts`.
 * `pd_series_to_np_array` converts each `pd.Series` argument on its own.
 * `apply_across` raises `ValueError` when it gets no lists.
 * `OHLCV` downloads the sample CSVs on first use and caches them in
-  `~/.cache/TAcharts/ohlcv` (or `$XDG_CACHE_HOME/TAcharts/ohlcv`). `Renko` and the
+  `~/.cache/ta_indicators/ohlcv` (or `$XDG_CACHE_HOME/ta_indicators/ohlcv`). `Renko` and the
   other charts load their default data through it.
 * `area_between` returns the unsigned area and splits segments at crossings.
 
@@ -64,8 +64,10 @@ Changes since 0.0.29, the last release published on PyPI as `TAcharts`.
 
 ### Packaging
 
-* The package is published on PyPI as `ta-indicators`, and is still imported as `TAcharts`.
-  `pip uninstall TAcharts` before installing it, because both install the same module.
+* The package is published on PyPI as `ta-indicators` and imported as `ta_indicators`. Releases
+  before 1.0.0 were published as `TAcharts` and imported as `TAcharts`, so imports need
+  changing: `from TAcharts.indicators import sma` becomes
+  `from ta_indicators.indicators import sma`.
 * Relicensed under MIT. The repository held the GPLv3 text while the package metadata
   and PyPI declared MIT. The license is an SPDX expression, and the package metadata
   moved from `setup.py` to `pyproject.toml`, which requires setuptools 77 or later.

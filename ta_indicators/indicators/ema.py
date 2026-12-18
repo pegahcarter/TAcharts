@@ -4,9 +4,9 @@ from __future__ import absolute_import, annotations, division, print_function, u
 
 from typing import Callable
 
-from TAcharts._typing import Array
+from ta_indicators._typing import Array
 
-from TAcharts.wrappers import series_in_series_out
+from ta_indicators.wrappers import series_in_series_out
 
 from ._ewm import _in_range, _scan
 
@@ -34,7 +34,7 @@ def ema(src: Array, n: int = 2) -> Array:
 
     Example:
         >>> import pandas as pd
-        >>> from TAcharts.indicators import ema
+        >>> from ta_indicators.indicators import ema
         >>> s = pd.Series([1.0, 2.0, 4.0, 3.0, 5.0, 8.0])
         >>> ema(s, n=3).round(4).tolist()
         [1.0, 1.5, 2.75, 2.875, 3.9375, 5.9688]

@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from TAcharts.utils import group_candles
+from ta_indicators.utils import group_candles
 
 
 def candles(rows=9):

@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from TAcharts.indicators.rsi import rsi
+from ta_indicators.indicators.rsi import rsi
 
 
 def test_integer_input_is_not_truncated():

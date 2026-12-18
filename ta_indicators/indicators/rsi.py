@@ -2,9 +2,9 @@
 # -*- coding: utf-8; py-indent-offset:4 -*-
 from __future__ import absolute_import, annotations, division, print_function, unicode_literals
 
-from TAcharts._typing import Array
+from ta_indicators._typing import Array
 
-from TAcharts.wrappers import series_in_series_out
+from ta_indicators.wrappers import series_in_series_out
 
 from ._ewm import _ewm, _in_range
 
@@ -32,7 +32,7 @@ def rsi(src: Array, n: int = 2) -> Array:
 
     Example:
         >>> import pandas as pd
-        >>> from TAcharts.indicators import rsi
+        >>> from ta_indicators.indicators import rsi
         >>> s = pd.Series([1.0, 2.0, 4.0, 3.0, 5.0, 8.0])
         >>> rsi(s, n=2).round(2).tolist()
         [75.0, 75.0, 87.5, 58.33, 82.14, 93.42]

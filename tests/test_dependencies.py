@@ -19,7 +19,7 @@ def install_requires():
 
 
 def imported_modules():
-    for dirpath, _, filenames in os.walk(os.path.join(ROOT, "TAcharts")):
+    for dirpath, _, filenames in os.walk(os.path.join(ROOT, "ta_indicators")):
         for filename in filenames:
             if not filename.endswith(".py"):
                 continue
@@ -45,7 +45,7 @@ def is_stdlib(module):
 
 
 def test_every_third_party_import_is_declared():
-    allowed = install_requires() | {"TAcharts"}
+    allowed = install_requires() | {"ta_indicators"}
 
     undeclared = sorted(
         (os.path.relpath(path, ROOT), module)

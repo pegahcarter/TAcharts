@@ -7,7 +7,7 @@ from typing import List
 
 import numpy as np
 
-from TAcharts._typing import ArrayLike
+from ta_indicators._typing import ArrayLike
 
 
 def fill_values(averages: ArrayLike, interval: int) -> List[float]:
@@ -22,7 +22,7 @@ def fill_values(averages: ArrayLike, interval: int) -> List[float]:
         ``interval * (len(averages) - 1) + 1`` values.
 
     Example:
-        >>> from TAcharts.utils import fill_values
+        >>> from ta_indicators.utils import fill_values
         >>> [float(x) for x in fill_values([1.0, 3.0, 2.0], 2)]
         [1.0, 2.0, 3.0, 2.5, 2.0]
 

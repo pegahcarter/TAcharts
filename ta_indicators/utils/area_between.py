@@ -2,8 +2,8 @@
 # -*- coding: utf-8; py-indent-offset:4 -*-
 from __future__ import absolute_import, annotations, division, print_function, unicode_literals
 
-from TAcharts._typing import ArrayLike
-from TAcharts.wrappers import pd_series_to_np_array
+from ta_indicators._typing import ArrayLike
+from ta_indicators.wrappers import pd_series_to_np_array
 
 import numpy as np
 
@@ -24,7 +24,7 @@ def area_between(line1: ArrayLike, line2: ArrayLike) -> float:
         The area between the lines.
 
     Example:
-        >>> from TAcharts.utils import area_between
+        >>> from ta_indicators.utils import area_between
         >>> float(area_between([0, 2, 0], [1, 1, 1]))
         1.0
     """

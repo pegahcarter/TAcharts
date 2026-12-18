@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from TAcharts.utils import apply_across
+from ta_indicators.utils import apply_across
 
 
 def test_applies_fn_at_each_index():

@@ -2,9 +2,9 @@
 # -*- coding: utf-8; py-indent-offset:4 -*-
 from __future__ import absolute_import, annotations, division, print_function, unicode_literals
 
-from TAcharts._typing import Array
+from ta_indicators._typing import Array
 
-from TAcharts.wrappers import args_to_dtype, series_in_series_out
+from ta_indicators.wrappers import args_to_dtype, series_in_series_out
 
 from .roc import roc
 from .double_smooth import double_smooth
@@ -32,7 +32,7 @@ def tsi(src: Array, slow: int = 25, fast: int = 13) -> Array:
 
     Example:
         >>> import pandas as pd
-        >>> from TAcharts.indicators import tsi
+        >>> from ta_indicators.indicators import tsi
         >>> s = pd.Series([1.0, 2.0, 4.0, 3.0, 5.0, 8.0])
         >>> tsi(s, slow=3, fast=2).round(2).tolist()
         [nan, 100.0, 100.0, 68.97, 75.54, 84.93]

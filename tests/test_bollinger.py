@@ -1,6 +1,6 @@
 import numpy as np
 
-from TAcharts.indicators.bollinger import Bollinger
+from ta_indicators.indicators.bollinger import Bollinger
 
 
 def test_build_matches_pandas_rolling(btc):

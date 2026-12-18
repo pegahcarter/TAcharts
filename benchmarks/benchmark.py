@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Time TAcharts indicators against their pandas equivalents.
+"""Time ta_indicators indicators against their pandas equivalents.
 
 Run from the repository root:
 
@@ -26,15 +26,15 @@ sys.path.insert(0, ROOT)
 
 import charts
 
-from TAcharts.indicators.atr import atr
-from TAcharts.indicators.ema import ema
-from TAcharts.indicators.macd import macd
-from TAcharts.indicators.roc import roc
-from TAcharts.indicators.rolling import rolling
-from TAcharts.indicators.rsi import rsi
-from TAcharts.indicators.sdev import sdev
-from TAcharts.indicators.sma import sma
-from TAcharts.wrappers import args_to_dtype, pd_series_to_np_array
+from ta_indicators.indicators.atr import atr
+from ta_indicators.indicators.ema import ema
+from ta_indicators.indicators.macd import macd
+from ta_indicators.indicators.roc import roc
+from ta_indicators.indicators.rolling import rolling
+from ta_indicators.indicators.rsi import rsi
+from ta_indicators.indicators.sdev import sdev
+from ta_indicators.indicators.sma import sma
+from ta_indicators.wrappers import args_to_dtype, pd_series_to_np_array
 
 N = 20
 N_ATR = 14
@@ -58,7 +58,7 @@ def synthetic(rows, seed=0):
 
 def pandas_atr(high, low, close, n):
     # The first row has no previous close; max(skipna) then picks high - low,
-    # which is what TAcharts uses for the first candle.
+    # which is what ta_indicators uses for the first candle.
     prev = close.shift(1)
     tr = pd.concat(
         [high - low, (high - prev).abs(), (low - prev).abs()], axis=1
@@ -67,9 +67,9 @@ def pandas_atr(high, low, close, n):
 
 
 def pandas_rsi(close, n):
-    """Wilder RSI seeded the way TAcharts seeds it.
+    """Wilder RSI seeded the way ta_indicators seeds it.
 
-    TAcharts seeds up/down from the first n + 1 deltas divided by n, then
+    ta_indicators seeds up/down from the first n + 1 deltas divided by n, then
     applies (prev * (n - 1) + x) / n from index n on, which is ewm with
     alpha = 1 / n and adjust=False started at the seed.
     """
@@ -90,7 +90,7 @@ def pandas_rsi(close, n):
 
 
 def cases(df):
-    """(name, pandas equivalent, TAcharts call, pandas call, first index both
+    """(name, pandas equivalent, ta_indicators call, pandas call, first index both
     define)."""
     h, l, c = df["high"], df["low"], df["close"]
 
@@ -228,7 +228,7 @@ def main():
         print()
         print(f"{label}, median time per call:")
         print()
-        print("| function | TAcharts | pandas | TAcharts / pandas |")
+        print("| function | ta_indicators | pandas | ta_indicators / pandas |")
         print("|---|---:|---:|---:|")
         results = []
         for fn_name, description, ta_fn, pd_fn, start in cases(df):

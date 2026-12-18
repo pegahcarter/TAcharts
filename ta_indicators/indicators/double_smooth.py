@@ -2,9 +2,9 @@
 # -*- coding: utf-8; py-indent-offset:4 -*-
 from __future__ import absolute_import, annotations, division, print_function, unicode_literals
 
-from TAcharts._typing import Array
+from ta_indicators._typing import Array
 
-from TAcharts.wrappers import series_in_series_out
+from ta_indicators.wrappers import series_in_series_out
 
 from .ema import ema_values
 
@@ -24,7 +24,7 @@ def double_smooth(src: Array, slow: int = 25, fast: int = 13) -> Array:
 
     Example:
         >>> import pandas as pd
-        >>> from TAcharts.indicators import double_smooth
+        >>> from ta_indicators.indicators import double_smooth
         >>> s = pd.Series([1.0, 2.0, 4.0, 3.0, 5.0, 8.0])
         >>> double_smooth(s, slow=3, fast=2).round(4).tolist()
         [1.0, 1.3333, 2.2778, 2.6759, 3.517, 5.1515]

@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 
-from TAcharts.indicators.ichimoku import Ichimoku
+from ta_indicators.indicators.ichimoku import Ichimoku
 
 TENKAN, KIJUN, SENKOU_B, DISPLACEMENT = 20, 60, 120, 30
 

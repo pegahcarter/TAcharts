@@ -2,9 +2,9 @@
 # -*- coding: utf-8; py-indent-offset:4 -*-
 from __future__ import absolute_import, annotations, division, print_function, unicode_literals
 
-from TAcharts._typing import Array
+from ta_indicators._typing import Array
 
-from TAcharts.wrappers import args_to_dtype, series_in_series_out
+from ta_indicators.wrappers import args_to_dtype, series_in_series_out
 
 import pandas as pd
 
@@ -24,7 +24,7 @@ def sdev(src: Array, n: int = 2) -> Array:
 
     Example:
         >>> import pandas as pd
-        >>> from TAcharts.indicators import sdev
+        >>> from ta_indicators.indicators import sdev
         >>> s = pd.Series([1.0, 2.0, 4.0, 3.0, 5.0, 8.0])
         >>> sdev(s, n=3).round(4).tolist()
         [nan, nan, 1.5275, 1.0, 1.0, 2.5166]

@@ -22,7 +22,7 @@ def intersection(a0: float, a1: float, b0: float, b1: float) -> Tuple[float, flo
         ``ZeroDivisionError`` and numpy floats give ``inf`` or ``nan``.
 
     Example:
-        >>> from TAcharts.utils import intersection
+        >>> from ta_indicators.utils import intersection
         >>> intersection(0, 2, 2, 0)
         (0.5, 1.0)
     """

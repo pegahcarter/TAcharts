@@ -3,10 +3,10 @@ import pandas as pd
 import pytest
 from numpy.lib.stride_tricks import as_strided
 
-from TAcharts.indicators.cmf import cmf
-from TAcharts.indicators.mmo import mmo
-from TAcharts.indicators.rolling import rolling
-from TAcharts.indicators.sma import sma
+from ta_indicators.indicators.cmf import cmf
+from ta_indicators.indicators.mmo import mmo
+from ta_indicators.indicators.rolling import rolling
+from ta_indicators.indicators.sma import sma
 
 
 def windows_of(src, n):
