@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.1
+
+### Fixed
+
+* The package description shown on PyPI said "TA Charting tool". It now says what the
+  library does.
+
 ## 1.0.0
 
 Changes since 0.0.29, the last release published on PyPI, as `TAcharts`.

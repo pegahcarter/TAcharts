@@ -5,8 +5,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ta-indicators"
-version = "1.0.0"
-description = "TA Charting tool"
+version = "1.0.1"
+description = "Technical analysis indicators and charts for OHLCV data, written in NumPy"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
